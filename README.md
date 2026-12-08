@@ -2,14 +2,55 @@
 
 Game ritme dengan soal matematika yang jatuh ke garis target mengikuti beat musik. Pemain menjawab lewat lane di bawah layar (sentuh, klik, atau keyboard). Dibuat untuk pelajar usia 12–16 tahun dan nyaman dimainkan di ponsel maupun desktop.
 
-Dibuat dengan HTML + CSS + JavaScript murni (tanpa build, tanpa dependensi).
+Dibuat dengan HTML + CSS + JavaScript murni (tanpa build). Mode **solo** tetap bisa dimainkan tanpa server; mode **kelas (multiplayer)** butuh server Node kecil (lihat di bawah).
 
-**Main online:** https://aisacredoctagon-creator.github.io/SeranganAngka/
+**Main online (solo):** https://aisacredoctagon-creator.github.io/SeranganAngka/ (GitHub Pages hanya hosting statis, jadi mode kelas perlu server terpisah, lihat bagian Hosting).
 
 ## Menjalankan secara lokal
 - Cara cepat: buka `index.html` di browser lalu klik **Main**.
 - Disarankan lewat server lokal (butuh Node.js, diperlukan bila memakai file audio sendiri): `node serve.js`, lalu buka http://localhost:8123.
 - Tes otomatis: buka `/tests/audio-test.html` dan `/tests/problems-test.html` di server lokal; judul halaman berubah menjadi "ALL PASS" bila lulus.
+
+## Mode kelas (multiplayer)
+Satu guru membuat ruangan, siswa masuk dengan kode atau QR dan memainkan **soal yang sama dengan urutan yang sama** pada waktu yang sama. Papan peringkat guru bergerak langsung selama permainan.
+
+```
+npm install        # sekali saja (satu dependensi: ws)
+npm start          # http://localhost:8123 + alamat Wi-Fi untuk ponsel siswa
+```
+
+**Alur guru:** menu → *Buat Ruangan* → QR + kode 6 karakter + tombol *Salin Link* → atur level, kecepatan, dan durasi (*Atur*) → tunggu siswa masuk → *Mulai* (hitung mundur 3-2-1 bersama) → papan peringkat langsung → *Akhiri* atau waktu habis → podium + daftar lengkap + **Unduh CSV** → *Main Lagi* (kembali ke lobi, skor di-reset) atau *Tutup Ruangan*.
+
+**Alur siswa:** menu → *Gabung Ruangan* (atau buka link/QR dari guru) → isi nama panggilan → ruang tunggu (pilih karakter: 8 hewan × 8 aksesori) → hitung mundur → bermain → hasil + peringkat sendiri + podium.
+
+Aturan mode kelas:
+- Soal dibuat dari *seed* yang sama di browser dan server (`js/sequence.js`), jadi semua siswa mendapat soal identik. Tahap kesulitan mengikuti nomor soal, bukan skor.
+- Tidak ada nyawa dan tidak ada jeda: durasi ditentukan guru (1 / 2 / 3 / 5 menit). `Esc`/`P` hanya membuka menu ruangan; permainan tetap berjalan.
+- **Server yang menilai.** Browser hanya melaporkan `{no, lane, kind}` untuk tiap soal; server memeriksa nomor soal berikutnya, memeriksa jalur yang benar, lalu menghitung skor (`js/score.js` dipakai bersama). Pemeringkatan: skor → jawaban benar → paling sedikit terlewat; skor sama berbagi peringkat.
+- Ruangan terkunci begitu permainan dimulai (siswa baru ditolak). Maksimal 200 siswa. Nama panggilan disaring (kata kasar dan nama kembar ditolak).
+- Sambung ulang: siswa yang refresh atau kehilangan sinyal kembali ke posisinya (token di `sessionStorage`); jawaban yang belum terkirim ditahan lalu dikirim ulang. Guru yang refresh kembali ke ruangannya (token di `localStorage`). Lobi menghapus siswa yang terputus lama; permainan berakhir sendiri bila semua siswa keluar.
+- Ruangan hanya ada di memori server; restart server menutup semua ruangan.
+
+### Menguji tanpa banyak ponsel
+```
+node server/bots.js ABC234 -n 20 -a 0.7         # 20 siswa uji bergabung ke ruangan ABC234
+node server/bots.js --create --start -n 30      # bot membuat ruangan sendiri dan memulainya
+node server/bots.js --help
+```
+
+### Hosting
+- **Satu perintah:** `npm start` di komputer guru; ponsel siswa membuka alamat Wi-Fi yang ditampilkan (komputer dan ponsel harus satu jaringan). QR guru otomatis memakai alamat Wi-Fi, bukan `localhost`.
+- **Online:** deploy folder ini ke layanan Node (mis. Render; lihat `render.yaml`). Jalankan **satu instance saja** karena ruangan disimpan di memori. Endpoint `/healthz` untuk health check.
+- **Game di GitHub Pages + server terpisah:** isi `<meta name="sa-server" content="https://server-anda.example.com">` di `index.html`, atau buka halaman dengan `?server=https://server-anda.example.com`.
+- Variabel lingkungan: `PORT` (default 8123), `HOST` (default 0.0.0.0).
+
+### Tes otomatis
+- `npm test` menjalankan tes Node (logika ruangan dengan jam palsu, urutan soal/skor yang identik di browser dan server, serta uji WebSocket nyata).
+- Tes browser lama tetap ada di `tests/*.html`.
+- `npm run lint:tokens` memeriksa CSS: z-index mentah, font di bawah 12px, warna hex di luar `:root`, dan breakpoint yang selisih 1px. Skala spasi, font, z-index, dan breakpoint tertulis di bagian TOKENS `css/style.css`.
+
+### Panel debug
+Buka `http://localhost:8123/?debug` untuk panel kecil (tombol `` ` `` untuk menyembunyikan): lompat ke layar mana pun, buka overlay, dan tambahkan siswa tiruan (bot) ke ruangan yang sedang terbuka. Tanpa `?debug` panel tidak aktif.
 
 ## Struktur folder
 ```
@@ -22,6 +63,18 @@ js/game.js              loop permainan, penilaian, nyawa, jeda
 js/problems.js          pembuat soal bilangan dan desimal
 js/fractions.js         notasi pecahan bertumpuk + pembuat soal pecahan
 js/ui.js                menu, layar hasil, penyimpanan, kontrol suara
+js/icons.js             ikon Lucide (SVG inline)
+js/score.js             aturan skor/combo (dipakai browser dan server)
+js/sequence.js          urutan soal ber-seed (sama di browser dan server)
+js/room-shared.js       aturan ruangan: batas, validasi nama, pengaturan, teks galat
+js/net.js               klien HTTP/WebSocket dengan sambung ulang otomatis
+js/room-ui.js           komponen bersama: modal, toast, hitung mundur, daftar peringkat, podium, konfeti
+js/host.js              layar guru: lobi, papan langsung, hasil, CSV
+js/student.js           layar siswa: gabung, ruang tunggu, main, hasil
+js/avatar*.js, qr.js    karakter siswa (sprite SVG tertanam) dan kode QR
+css/room.css            gaya mode kelas
+server/                 index.js (HTTP + WebSocket), room.js (logika ruangan), shared.js, bots.js
+render.yaml             contoh deploy (Render)
 tests/                  tes otomatis audio dan generator soal
 assets/audio/           tempat file musik latar opsional (lihat README di dalamnya)
 serve.js                server statis kecil untuk pengembangan lokal
@@ -100,6 +153,9 @@ Buka `http://localhost:8123/tests/audio-test.html` (setelah `node serve.js`). Ha
 Taruh file mp3 baru di `assets/audio/`, ukur tempo dan ketukan pertamanya dengan `tests/beat-analyzer.html` (isi daftar nama file di bagian atas skripnya), lalu perbarui `src`, `fileBpm`, dan `offsetSec` di `js/music.js`. Game harus dibuka lewat server (`node serve.js`), bukan `file://`.
 
 ## Tampilan
-UI mengikuti desain Figma "Alat Peraga Digital" bagian "Pop Play" (latar krem, outline tebal gelap, bayangan datar, aksen oranye). Semua token (warna, font, radius, outline, bayangan) ada di satu blok `:root` pada `css/style.css`. Ikon memakai Lucide (SVG inline di `js/ui.js`). Font: Rubik (angka, judul) dan Fredoka One (tombol, nama level) dari Google Fonts. Badge penilaian menampilkan poin + penilaian, mis. "+100 SEMPURNA!".
+UI mengikuti desain Figma "Alat Peraga Digital" bagian "Pop Play" (latar krem, outline tebal gelap, bayangan datar, aksen oranye). Semua token (warna, font, radius, outline, bayangan) ada di satu blok `:root` pada `css/style.css`. Ikon memakai Lucide (SVG inline di `js/icons.js`). Font: Rubik (angka, judul) dan Fredoka One (tombol, nama level) dari Google Fonts. Badge penilaian menampilkan poin + penilaian, mis. "+100 SEMPURNA!".
 
 Garis pemisah jalur dihiasi not kecil yang samar (satu not atau sepasang not balok) dengan ukuran, sisi, kepekatan, kecepatan, dan gelombang yang acak, melayang turun berkelok-kelok kira-kira secepat soal jatuh (mengikuti BPM, berhenti saat jeda). Badge penilaian menampilkan teksnya dulu ("BAGUS!"), lalu poinnya ("+15") sepersekian detik kemudian; garis target punya zona merah transparan di bawahnya. Judul menu dan kartu level punya animasi (dimatikan jika perangkat meminta *reduced motion*).
+
+## Kredit
+Lihat `CREDITS.md` (karakter Microsoft Fluent Emoji, MIT; qrcode.js, MIT; ws, MIT; ikon Lucide).

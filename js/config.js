@@ -158,3 +158,6 @@ NA.CONFIG = {
       ] },
   ],
 };
+
+// one number formatter for the whole UI (1,234)
+NA.fmtNum = (n) => Number(n || 0).toLocaleString('en-US');

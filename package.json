@@ -1,0 +1,20 @@
+{
+  "name": "serangan-angka",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Serangan Angka: rhythm math game, solo or multiplayer in a classroom room.",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "static": "node serve.js",
+    "bots": "node server/bots.js",
+    "lint:tokens": "node scripts/check-tokens.js",
+    "verify:ui": "node scripts/verify-ui.js",
+    "test": "node --test --test-force-exit tests/*.test.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

@@ -10,29 +10,6 @@
   const q = new URLSearchParams(location.search);
   if (['3', '4', '5'].includes(q.get('lanes'))) C.laneOverride = +q.get('lanes');   // force lane count in every level
 
-  // ---- Lucide icons (https://lucide.dev, ISC licence) - one outline style; heart/star/play/pause are filled by CSS ----
-  const SLASH = '<path class="slash" d="m2 2 20 20"/>';                    // drawn over an icon when its channel is muted
-  const ICONS = {
-    'volume-2': '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path class="wave" d="M16 9a5 5 0 0 1 0 6"/><path class="wave" d="M19.364 18.364a9 9 0 0 0 0-12.728"/>' + SLASH,
-    'music': '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' + SLASH,
-    'audio-lines': '<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>' + SLASH,
-    'play': '<polygon points="6 3 20 12 6 21 6 3"/>',
-    'pause': '<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
-    'trophy': '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
-    'volume-1': '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path class="wave" d="M16 9a5 5 0 0 1 0 6"/>' + SLASH,
-    'sparkles': '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>' + SLASH,
-    'half-note': '<circle cx="12" cy="18" r="4"/><path d="M16 18V2"/>',
-    'eighth-notes': '<path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/>',
-    // 120 BPM (Figma "lucide/sixteenth-notes" 106:924): the Lucide sixteenth-notes drawing with a third beam (32nd notes)
-    'thirty-second-notes': '<path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><path d="M21 5 9 8.5"/><path d="M21 8.5 9 12"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/>',
-    'sixteenth-notes': '<path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><path d="M21 6 9 9.5"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/>',
-    'chevron-right': '<path d="m9 18 6-6-6-6"/>',
-    'star': '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
-    'heart': '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
-  };
-  NA.icon = function (name, size) {
-    return `<svg class="ic ic-${name}" width="${size || 24}" height="${size || 24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
-  };
   $$('[data-icon]').forEach((n) => { n.innerHTML = NA.icon(n.dataset.icon, +n.dataset.size || 24); });
 
   // ---- Save data --------------------------------------------------------------
@@ -75,18 +52,21 @@
     $$('.screen').forEach((s) => s.classList.toggle('active', s.id === `screen-${name}`));
     document.body.classList.toggle('playing', name === 'game');          // hides the decorative background while playing
     $('overlay-pause').classList.remove('open');
+    $('overlay-room-menu').classList.remove('open');
     $('countdown').classList.remove('open');
     $('screen-game').classList.remove('paused');
-    if (name === 'menu') { renderMenu(); startMenuMusic(); } else A.menuMusic(false);
+    if (name === 'menu') renderMenu();
+    if (name === 'menu' || name === 'home') startMenuMusic(); else A.menuMusic(false);
   }
 
   // ---- Menu -------------------------------------------------------------------
   // The menu BGM starts as soon as the browser lets audio run (first click / key press) and stops when a game starts.
   let launching = false;
+  const onMenuScreen = () => $('screen-menu').classList.contains('active') || $('screen-home').classList.contains('active');   // both screens play the menu BGM
   function startMenuMusic() {
     if (launching) return;
     A.ready(1500).then((ok) => {
-      if (ok && !launching && $('screen-menu').classList.contains('active')) { A.menuTempo(NA.bpmFor(save.level, save.diff)); A.menuMusic(true); }
+      if (ok && !launching && onMenuScreen()) { A.menuTempo(NA.bpmFor(save.level, save.diff)); A.menuMusic(true); }
     });
   }
   // hover + click sounds for every button of a screen (hover only for a real pointer, not for touch);
@@ -106,11 +86,12 @@
       if (startIds.includes(b.id)) A.uiStart(); else A.uiClick();
     });
   }
+  buttonSounds($('screen-home'), []);
   buttonSounds($('screen-menu'), ['btn-play']);
   buttonSounds($('screen-results'), ['res-again', 'res-next']);
 
   function renderMenu() {
-    $('hs-value').textContent = highScore().toLocaleString('en-US');
+    $('hs-value').textContent = NA.fmtNum(highScore());
     renderLevels();
     renderDiffs();
     renderMotion();
@@ -238,11 +219,15 @@
   buildSoundPanels();
 
   // menu pop-up
-  const pop = $('snd-pop'), popBtn = $('btn-sound');
-  const setPop = (open) => { pop.hidden = !open; popBtn.setAttribute('aria-expanded', String(open)); };
-  popBtn.addEventListener('click', (e) => { e.stopPropagation(); setPop(pop.hidden); });
-  document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target)) setPop(false); });
-  window.addEventListener('keydown', (e) => { if (e.code === 'Escape') setPop(false); });
+  const sndWraps = $$('.snd-wrap').map((w) => ({ btn: w.querySelector('.snd-btn'), pop: w.querySelector('.snd-pop') }));
+  const setPop = (w, open) => { w.pop.hidden = !open; w.btn.setAttribute('aria-expanded', String(open)); };
+  sndWraps.forEach((w) => w.btn.addEventListener('click', (e) => { e.stopPropagation(); setPop(w, w.pop.hidden); }));
+  document.addEventListener('click', (e) => sndWraps.forEach((w) => { if (!w.pop.hidden && !w.pop.contains(e.target)) setPop(w, false); }));
+  window.addEventListener('keydown', (e) => { if (e.code === 'Escape') sndWraps.forEach((w) => setPop(w, false)); });
+
+  // home: solo -> level menu; the menu's back arrow returns here (join / open a room are wired in student.js / host.js)
+  document.querySelectorAll('[data-act="solo"]').forEach((b) => b.addEventListener('click', () => show('menu')));
+  $('menu-back').addEventListener('click', () => show('home'));
 
   // Optional audio files (see js/music.js) are loaded first; with the built-in synth this returns at once.
   async function launch(level, diff) {
@@ -282,7 +267,7 @@
   });
 
   // ---- Pause overlay / countdown ---------------------------------------------
-  $('btn-pause').addEventListener('click', (e) => { e.currentTarget.blur(); G.pause(); });
+  $('btn-pause').addEventListener('click', (e) => { e.currentTarget.blur(); if (G.isRoom()) { if (G.onRoomMenu) G.onRoomMenu(); } else G.pause(); });
   $('pause-resume').addEventListener('click', () => G.resume());
   $('pause-restart').addEventListener('click', () => { $('overlay-pause').classList.remove('open'); $('screen-game').classList.remove('paused'); G.restart(); });
   $('pause-menu').addEventListener('click', () => { G.stop(); show('menu'); });
@@ -298,6 +283,15 @@
     num.textContent = n;
     num.classList.remove('tick'); void num.offsetWidth; num.classList.add('tick');
   };
+
+  // while the 3-2-1 is on screen nothing behind it can take focus or taps (the "GO!" flash is excluded: play has already begun)
+  {
+    const cd = $('countdown'), num = $('countdown-num');
+    const sync = () => { const on = cd.classList.contains('open') && !num.classList.contains('go'); $$('.screen').forEach((s) => { s.inert = on; }); };
+    const mo = new MutationObserver(sync);
+    mo.observe(cd, { attributes: true, attributeFilter: ['class'] });
+    mo.observe(num, { attributes: true, attributeFilter: ['class'] });
+  }
 
   // ---- Results ------------------------------------------------------------------
   let last = null;
@@ -316,7 +310,7 @@
     $('res-stars').innerHTML = [1, 2, 3].map((n) => `<span class="star${n <= r.stars ? ' on' : ''}" style="--i:${n}">${NA.icon('star', 30)}</span>`).join('');
     $('res-title').textContent = r.gameOver ? 'Nyawa Habis' : 'Selesai';
     $('res-sub').innerHTML = `<span>${L.name}</span><i>•</i><span>${r.bpm} BPM</span>`;
-    $('res-score').textContent = r.score.toLocaleString('en-US');
+    $('res-score').textContent = NA.fmtNum(r.score);
     $('res-acc').textContent = `${Math.round(r.accuracy * 100)}%`;
     $('res-combo').textContent = `×${r.maxStreak}`;
     const total = Math.max(1, r.perfect + r.good + r.offBeat + r.miss);
@@ -361,7 +355,7 @@
   const UNLOCK_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
   const unlockAudio = () => {
     A.init();
-    if ($('screen-menu').classList.contains('active')) startMenuMusic();
+    if (onMenuScreen()) startMenuMusic();
     if (A.isRunning()) UNLOCK_EVENTS.forEach((ev) => window.removeEventListener(ev, unlockAudio, true));
   };
   UNLOCK_EVENTS.forEach((ev) => window.addEventListener(ev, unlockAudio, true));
@@ -375,7 +369,10 @@
   window.addEventListener('error', (e) => showError(e.message));
   window.addEventListener('unhandledrejection', (e) => showError(String(e.reason && e.reason.message || e.reason)));
 
+  // what the room screens (js/room-ui.js, host.js, student.js) use from here
+  NA.UI = { show, previewResults: (r) => { last = r; renderResults(r); show('results'); }, buttonSounds, icons: () => $$('[data-icon]').forEach((n) => { if (!n.firstChild) n.innerHTML = NA.icon(n.dataset.icon, +n.dataset.size || 24); }) };
+
   // ---- go ---------------------------------------------------------------------------
   G.init();
-  show('menu');
+  show('home');
 })();

@@ -2,9 +2,12 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <!-- fluid layout, no pinch-zoom while playing, draw under the notch / home bar (we pad with env(safe-area-inset-*)) -->
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- fluid layout, draw under the notch / home bar (we pad with env(safe-area-inset-*)); zoom stays available (WCAG 1.4.4) and the
+       game screen turns pinch off itself with touch-action: none; the on-screen keyboard shrinks the layout instead of covering it -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#FAF6ED">
+  <!-- multiplayer server: leave empty when the game is served by `npm start` (same address). Static hosting (GitHub Pages): put the server URL here -->
+  <meta name="sa-server" content="">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,15 +19,46 @@
   <!-- fonts from the Figma design: Rubik Black (numbers, headings, labels) + Fredoka One (buttons, level names) -->
   <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Rubik:wght@400;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/room.css">
 </head>
 <body>
 <div id="app">
 
-  <!-- ============ MENU ============ -->
-  <section id="screen-menu" class="screen active" aria-label="Menu">
+  <!-- ============ HOME: pick how to play (solo / join a room / open a room) ============ -->
+  <section id="screen-home" class="screen active" aria-labelledby="home-title">
+    <div class="wrap home">
+      <header class="m-topbar home-top">
+        <div class="m-tools">
+          <div class="snd-wrap">
+            <button type="button" class="snd-btn" aria-label="Pengaturan suara" aria-expanded="false" aria-controls="snd-pop-home"><span class="snd-ico" data-icon="volume-1" data-size="24"></span></button>
+            <div id="snd-pop-home" class="snd-pop" hidden><div class="snd-title">Suara</div><div class="snd-panel" data-sound-panel></div></div>
+          </div>
+        </div>
+      </header>
+      <div class="home-body">
+        <div class="m-hero">
+          <h1 id="home-title" aria-label="Serangan Angka">
+            <span class="tag tag-green" aria-hidden="true">Ritme Matematika</span>
+            <span class="h-word" aria-hidden="true"><span style="--i:0">S</span><span style="--i:1">e</span><span style="--i:2">r</span><span style="--i:3">a</span><span style="--i:4">n</span><span style="--i:5">g</span><span style="--i:6">a</span><span style="--i:7">n</span></span>
+            <span class="h-box" aria-hidden="true"><span class="h-box-text">Angka</span><span class="tag tag-yellow">Arcade</span></span>
+          </h1>
+        </div>
+        <div class="choices" role="group" aria-label="Pilih cara bermain">
+          <button type="button" class="choice choice-solo" data-act="solo"><span class="choice-ico" data-icon="play" data-size="34"></span><span class="choice-text"><span class="choice-name">Main Sendiri</span><span class="choice-sub">Latihan solo</span></span></button>
+          <button type="button" class="choice choice-join" data-act="join"><span class="choice-ico" data-icon="log-in" data-size="34"></span><span class="choice-text"><span class="choice-name">Gabung Ruangan</span><span class="choice-sub">Pakai kode dari guru</span></span></button>
+          <button type="button" class="choice choice-host" data-act="host"><span class="choice-ico" data-icon="presentation" data-size="34"></span><span class="choice-text"><span class="choice-name">Buat Ruangan</span><span class="choice-sub">Untuk guru</span></span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MENU (solo: level + speed) ============ -->
+  <section id="screen-menu" class="screen" aria-label="Menu">
     <div class="wrap menu">
       <header class="m-topbar">
+        <button id="menu-back" type="button" class="icon-back" aria-label="Kembali"><span data-icon="arrow-left" data-size="24"></span></button>
         <div class="hs-pill" title="Rekor saya">
+          <span class="hs-ico" data-icon="trophy" data-size="20" aria-hidden="true"></span>
           <span class="hs-label">Rekor Saya</span>
           <b id="hs-value" class="hs-value">0</b>
         </div>
@@ -35,21 +69,14 @@
             <button type="button" class="mode-btn" data-mode="step" aria-pressed="false"><span class="per">Per </span>Langkah</button>
           </div>
           <div class="snd-wrap">
-            <button id="btn-sound" type="button" class="snd-btn" aria-label="Pengaturan suara" aria-expanded="false" aria-controls="snd-pop"><span class="snd-ico" data-icon="volume-1" data-size="24"></span></button>
+            <button type="button" class="snd-btn" aria-label="Pengaturan suara" aria-expanded="false" aria-controls="snd-pop"><span class="snd-ico" data-icon="volume-1" data-size="24"></span></button>
             <div id="snd-pop" class="snd-pop" hidden><div class="snd-title">Suara</div><div class="snd-panel" data-sound-panel></div></div>
           </div>
+          
         </div>
       </header>
 
       <div class="m-body">
-        <div class="m-hero">
-          <h1 aria-label="Serangan Angka">
-            <span class="tag tag-green" aria-hidden="true">Ritme Matematika</span>
-            <span class="h-word" aria-hidden="true"><span style="--i:0">S</span><span style="--i:1">e</span><span style="--i:2">r</span><span style="--i:3">a</span><span style="--i:4">n</span><span style="--i:5">g</span><span style="--i:6">a</span><span style="--i:7">n</span></span>
-            <span class="h-box" aria-hidden="true"><span class="h-box-text">Angka</span><span class="tag tag-yellow">Arcade</span></span>
-          </h1>
-          <p class="catch"><span aria-hidden="true">🎵</span> Pilih jawaban benar sesuai irama!</p>
-        </div>
 
         <section class="m-levels">
           <div id="levels" class="levels" role="group" aria-label="Pilih level"></div>
@@ -82,6 +109,10 @@
         <div class="hud-right">
           <button id="btn-pause" type="button" class="pause-btn" aria-label="Jeda"><span class="pause-ico" data-icon="pause" data-size="20"></span></button>
           <div id="lives" class="lives" aria-label="Nyawa"></div>
+          <div id="room-hud" class="room-hud" hidden>
+            <span class="rh-pill rh-time" aria-label="Sisa waktu"><span data-icon="clock" data-size="18"></span><b id="rh-time">0:00</b></span>
+            <span class="rh-pill rh-rank" aria-label="Peringkat"><span class="rh-hash">#</span><b id="rh-rank">-</b><span class="rh-of">/<span id="rh-count">-</span></span></span>
+          </div>
         </div>
       </div>
 
@@ -144,6 +175,165 @@
     </div>
   </section>
 
+  <!-- ============ ROOM: JOIN (student) ============ -->
+  <section id="screen-join" class="screen" aria-label="Gabung ruangan">
+    <div class="wrap rm">
+      <header class="rm-top">
+        <button id="join-back" type="button" class="icon-back" aria-label="Kembali"><span data-icon="arrow-left" data-size="24"></span></button>
+      </header>
+      <div class="rm-scroll rm-center">
+        <form id="join-form" class="rm-card join-card" novalidate autocomplete="off">
+          <div class="fld">
+            <label class="fld-label" for="join-code">Kode Ruangan</label>
+            <input id="join-code" class="fld-input code" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="6" placeholder="ABC234" aria-describedby="join-error">
+          </div>
+          <div class="fld">
+            <label class="fld-label" for="join-name">Nama Panggilan</label>
+            <input id="join-name" class="fld-input" type="text" autocomplete="nickname" autocorrect="off" spellcheck="false" maxlength="15" placeholder="Contoh: Budi" aria-describedby="join-error">
+          </div>
+          <p id="join-error" class="fld-error" role="alert" hidden></p>
+          <button id="join-go" type="submit" class="m-btn primary">Masuk</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROOM: WAITING ROOM (student) ============ -->
+  <section id="screen-wait" class="screen" aria-label="Ruang tunggu">
+    <div class="wrap rm">
+      <header class="rm-top">
+        <button id="wait-leave" type="button" class="icon-back" aria-label="Keluar"><span data-icon="log-out" data-size="24"></span></button>
+        <button id="wait-help" type="button" class="icon-back" aria-label="Cara Main"><span data-icon="help" data-size="24"></span></button>
+      </header>
+      <div class="rm-scroll">
+        <div class="wait">
+          <section class="wait-hero" aria-label="Karaktermu">
+            <div class="wait-stage"><div id="wait-avatar" class="wait-avatar"></div></div>
+            <h2 id="wait-name" class="wait-name">Halo!</h2>
+            <p id="wait-status" class="wait-status" role="status"><span>Menunggu guru memulai</span><i class="dots-wait" aria-hidden="true"><i></i><i></i><i></i></i></p>
+            <div id="wait-friends" class="friends" hidden></div>
+          </section>
+          <section class="rm-card pick" aria-label="Pilih karakter">
+            <h3 class="pick-title">Pilih Karakter</h3>
+            <div class="pick-tabs" role="tablist" aria-label="Bagian karakter">
+              <button type="button" role="tab" id="tab-animal" class="pick-tab" data-tab="animal" aria-selected="true" aria-controls="pick-grid">Hewan</button>
+              <button type="button" role="tab" id="tab-accessory" class="pick-tab" data-tab="accessory" aria-selected="false" aria-controls="pick-grid">Aksesori</button>
+            </div>
+            <div id="pick-grid" class="pick-grid" role="tabpanel" aria-labelledby="tab-animal"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROOM: TEACHER (lobby / live / result) ============ -->
+  <section id="screen-host" class="screen" aria-label="Ruangan guru">
+    <div class="wrap rm">
+      <header class="rm-top">
+        <button id="host-exit" type="button" class="icon-back" aria-label="Keluar"><span data-icon="log-out" data-size="24"></span></button>
+      </header>
+
+      <div class="rm-scroll">
+        <!-- lobby -->
+        <div id="host-lobby" class="host-view">
+          <div class="lobby">
+            <section class="rm-card share" aria-label="Ajak siswa">
+              <div id="host-qr" class="share-qr"></div>
+              <p class="share-or">atau buka <b id="host-site">alamat game</b> lalu masukkan kode</p>
+              <p id="host-warn" class="share-warn" hidden></p>
+              <div id="host-code" class="share-code" aria-label="Kode ruangan">------</div>
+              <button id="host-copy" type="button" class="m-btn outline share-copy"><span data-icon="link" data-size="22"></span><span id="host-copy-text">Salin Link</span></button>
+            </section>
+            <section class="rm-card players" aria-label="Siswa">
+              <div class="players-head"><h2 class="players-title">Siswa <span id="host-count" class="count-badge">0</span></h2></div>
+              <div id="host-players" class="players-grid"></div>
+              <p id="host-empty" class="players-empty">Belum ada siswa. Tunjukkan kode atau QR di layar.</p>
+            </section>
+          </div>
+          <div class="deck-wrap">
+          <div class="deck">
+            <div class="deck-set">
+              <div id="host-settings-text" class="deck-text">-</div>
+            </div>
+            <button id="host-settings-btn" type="button" class="m-btn outline deck-btn"><span data-icon="sliders" data-size="22"></span><span>Atur</span></button>
+            <button id="host-start" type="button" class="main-btn deck-start"><span class="play-tri" aria-hidden="true"></span>Mulai</button>
+          </div>
+          <p id="host-start-hint" class="deck-hint" role="status" hidden></p>
+          </div>
+        </div>
+
+        <!-- live scoreboard -->
+        <div id="host-live" class="host-view" hidden>
+          <div class="live-bar">
+            <div class="live-timer"><span data-icon="clock" data-size="26"></span><b id="live-time">0:00</b></div>
+            <div class="live-info"><span id="live-summary" class="info-pill">-</span></div>
+            <button id="live-end" type="button" class="rm-btn danger"><span data-icon="x" data-size="20"></span><span>Akhiri</span></button>
+          </div>
+          <div class="rank-list-wrap">
+            <div class="rank-head" aria-hidden="true"><span>#</span><span>Siswa</span><span class="c-correct">Benar</span><span class="c-acc">Akurasi</span><span class="c-score">Skor</span></div>
+            <ol id="live-board" class="rank-list"></ol>
+          </div>
+        </div>
+
+        <!-- result -->
+        <div id="host-result" class="host-view" hidden>
+          <div class="res2-head">
+            <h2 id="hr-title" class="res2-title">Waktu Habis</h2>
+            <p id="hr-sub" class="info-pill">-</p>
+          </div>
+          <div id="hr-podium" class="podium"></div>
+          <div class="rank-list-wrap">
+            <div class="rank-head" aria-hidden="true"><span>#</span><span>Siswa</span><span class="c-correct">Benar</span><span class="c-acc">Akurasi</span><span class="c-combo">Combo</span><span class="c-score">Skor</span></div>
+            <ol id="hr-list" class="rank-list"></ol>
+          </div>
+          <div class="res2-actions">
+            <button id="hr-csv" type="button" class="act-btn outline"><span data-icon="download" data-size="24"></span><span class="a-txt">Unduh CSV</span></button>
+            <button id="hr-close" type="button" class="act-btn outline">Tutup Ruangan</button>
+            <button id="hr-again" type="button" class="act-btn primary"><span class="a-ico" data-icon="refresh" data-size="22"></span><span class="a-txt">Main Lagi</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROOM: RESULT (student) ============ -->
+  <section id="screen-sresult" class="screen" aria-label="Hasil ruangan">
+    <div class="wrap rm">
+      <div class="rm-scroll">
+        <div class="sres">
+          <div class="res2-head">
+            <h2 id="sr-title" class="res2-title">Waktu Habis</h2>
+            <p id="sr-sub" class="info-pill">-</p>
+          </div>
+          <div class="sres-grid">
+            <section class="rm-card sres-me" aria-label="Hasilmu">
+              <div id="sr-avatar" class="sres-avatar"></div>
+              <p class="sres-name" id="sr-name">-</p>
+              <p class="sres-rank" id="sr-rank" role="status"><span class="sres-rank-label">Kamu peringkat</span><b id="sr-rank-num">-</b><span class="sres-rank-of">dari <span id="sr-rank-of">-</span> siswa</span></p>
+              <div class="sres-stats">
+                <div class="r-stat"><div class="r-label">Skor</div><div id="sr-score" class="r-num">0</div></div>
+                <div class="r-stat"><div class="r-label">Akurasi</div><div id="sr-acc" class="r-num">0%</div></div>
+                <div class="r-stat"><div class="r-label">Benar</div><div id="sr-correct" class="r-num">0</div></div>
+                <div class="r-stat"><div class="r-label">Combo Max</div><div id="sr-combo" class="r-num">×0</div></div>
+              </div>
+            </section>
+            <section class="sres-board" aria-label="Papan peringkat">
+              <div id="sr-podium" class="podium"></div>
+              <div class="rank-list-wrap">
+                <div class="rank-head" aria-hidden="true"><span>#</span><span>Siswa</span><span class="c-correct">Benar</span><span class="c-score">Skor</span></div>
+                <ol id="sr-list" class="rank-list"></ol>
+              </div>
+            </section>
+          </div>
+          <div class="res2-actions sres-actions">
+            <p id="sr-wait" class="sres-wait" role="status">Menunggu hasil dari guru…</p>
+            <button id="sr-leave" type="button" class="act-btn outline">Balik Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ OVERLAYS ============ -->
   <div id="overlay-pause" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
     <div class="modal">
@@ -158,18 +348,48 @@
       <p class="modal-hint"><span>Tekan</span><kbd>Esc</kbd><span>atau</span><kbd>P</kbd><span>untuk jeda</span></p>
     </div>
   </div>
+  <div id="overlay-room-menu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="rmm-title">
+    <div class="modal">
+      <h2 id="rmm-title">Menu</h2>
+      <div class="modal-actions">
+        <button id="rmm-resume" type="button" class="m-btn primary"><span class="play-tri" aria-hidden="true"></span>Lanjut Main</button>
+        <button id="rmm-leave" type="button" class="m-btn outline">Keluar Ruangan</button>
+      </div>
+      <div class="snd-panel" data-sound-panel></div>
+      <hr class="modal-sep">
+      <p class="modal-hint rmm-note">Permainan tetap berjalan untuk semua siswa.</p>
+    </div>
+  </div>
+  <div id="overlay-room" class="overlay" role="dialog" aria-modal="true" aria-labelledby="rm-modal-title">
+    <div id="rm-modal" class="modal rm-modal"></div>
+  </div>
   <div id="countdown" class="overlay clear" aria-hidden="true"><div id="countdown-num" class="countdown-num">3</div></div>
 
 </div>
 
+<div id="rm-conn" class="rm-conn" role="status" hidden></div>
+<div id="rm-toast" class="rm-toast" role="status" aria-live="polite"></div>
 <div id="error-banner" role="alert" hidden></div>
 
+<script src="js/icons.js"></script>
 <script src="js/config.js"></script>
 <script src="js/music.js"></script>
 <script src="js/fractions.js"></script>
 <script src="js/problems.js"></script>
+<script src="js/score.js"></script>
+<script src="js/sequence.js"></script>
+<script src="js/room-shared.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/game.js"></script>
 <script src="js/ui.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/avatar-data.js"></script>
+<script src="js/avatar.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/net.js"></script>
+<script src="js/room-ui.js"></script>
+<script src="js/host.js"></script>
+<script src="js/student.js"></script>
+<script src="js/debug.js"></script>   <!-- debug panel: only wakes up with ?debug in the address -->
 </body>
 </html>

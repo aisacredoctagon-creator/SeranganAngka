@@ -1,0 +1,10 @@
+# Render blueprint: one small web service. Rooms live in memory, so keep it at ONE instance.
+services:
+  - type: web
+    name: serangan-angka
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    numInstances: 1

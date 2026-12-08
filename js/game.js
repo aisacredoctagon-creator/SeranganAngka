@@ -4,7 +4,7 @@
  */
 (function () {
   const NA = window.NA, C = NA.CONFIG, A = NA.Audio;
-  const G = (NA.Game = { onFinish: null, onPause: null, onCountdown: null });
+  const G = (NA.Game = { onFinish: null, onPause: null, onCountdown: null, onRoomMenu: null, inputLocked: false });
 
   // Field metrics, MEASURED from the fluid layout (the field fills whatever height the screen leaves).
   let LINE_Y = 0;          // y of the target line inside the field
@@ -18,12 +18,12 @@
   let keyMap = {};
 
   const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
-  const mult = (streak) => Math.min(C.maxMultiplier, 1 + Math.floor(streak / C.comboStep));
+  const mult = NA.Score.mult;
   const songTime = () => A.time() + C.inputOffsetMs / 1000;
   const icon = (name, size) => (NA.icon ? NA.icon(name, size) : '');
   const need = (t) => (t.correct === undefined ? C.defaultCorrect : t.correct);   // correct answers this tier lasts
   const totalCorrect = () => C.tiers.reduce((s, t) => s + need(t), 0);
-  const isHit = (k) => k === 'perfect' || k === 'good' || k === 'early' || k === 'late';
+  const isHit = NA.Score.isHit;
 
   NA.laneCount = (levelIdx) => C.laneOverride || C.levels[levelIdx].lanes;
   NA.bpmFor = (levelIdx, diffIdx) => C.difficulties[diffIdx].bpm;
@@ -170,10 +170,18 @@
   }
 
   // ---- run setup ---------------------------------------------------------------
-  G.start = function (levelIdx, diffIdx) {
+  G.start = function (levelIdx, diffIdx) { begin(levelIdx, diffIdx, NA.laneCount(levelIdx), null); };
+
+  // Room play: the problems come from the room's seeded sequence (the same for every student), nobody can pause,
+  // there are no lives, and every judged problem is reported through o.onJudge({ no, lane, kind }).
+  //   o = { levelIdx, diffIdx, seq: NA.Sequence, stats: {score, correct, streak, ...}, startIndex, onJudge }
+  G.startRoom = function (o) {
+    begin(o.levelIdx, o.diffIdx, C.levels[o.levelIdx].lanes, { seq: o.seq, base: o.startIndex || 0, onJudge: o.onJudge || null, stats: o.stats || null });
+  };
+
+  function begin(levelIdx, diffIdx, lanes, room) {
     A.init();
     const L = C.levels[levelIdx];
-    const lanes = NA.laneCount(levelIdx);
     const bpm = NA.bpmFor(levelIdx, diffIdx);
     const spb = 60 / bpm;
     const stepMode = C.movementMode === 'step';
@@ -185,11 +193,13 @@
       approach, approachSec: approach * spb, pxPerBeat: (LINE_Y - SPAWN_Y) / approach,
       interval: L.noteEveryBeats,
       notes: [], cur: 0, nextBeat: C.leadBeats,
-      correct: 0, tier: 0, total: totalCorrect(), lastText: '', padNote: null,
+      correct: 0, tier: room ? NA.tierOfNote(room.base) : 0, total: room ? Infinity : totalCorrect(), lastText: '', padNote: null,
       score: 0, streak: 0, maxStreak: 0, lives: C.lives,
       perfect: 0, good: 0, early: 0, late: 0, miss: 0, review: [],
       paused: false, finishing: false, endTime: 0, gameOver: false, cdTimer: 0,
+      room,
     };
+    if (room && room.stats) Object.assign(S, NA.Score.newStats(), room.stats);        // coming back into a running room: carry on with the official numbers
     el.notes.innerHTML = '';
     el.fx.innerHTML = '';
     el.field.classList.remove('dead');
@@ -201,9 +211,9 @@
     A.start(bpm, levelIdx);
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(frame);
-  };
+  }
 
-  G.restart = function () { if (S) G.start(S.levelIdx, S.diffIdx); };
+  G.restart = function () { if (S && !S.room) G.start(S.levelIdx, S.diffIdx); };
 
   G.stop = function () {
     cancelAnimationFrame(raf);
@@ -215,23 +225,42 @@
   G.debugState = () => S;   // read-only peek for tests
   G.isRunning = () => !!S && !S.finishing;
   G.isPaused = () => !!S && S.paused;
+  G.isRoom = () => !!S && !!S.room;
+  // the room's time is up (or the teacher ended it): stop the song and the loop; the result comes from the server
+  G.finishRoom = function (fanfare) {
+    if (!S || !S.room) return;
+    cancelAnimationFrame(raf);
+    A.stop();
+    if (fanfare) A.fanfare();
+    S = null;
+  };
 
   // ---- spawning (problems are created just as they enter the top of the field) ----
   function spawnNext() {
     // A problem is created before the previous one has been answered, so count the problems
     // still on screen as if they will be answered correctly - otherwise the tier would lag by one.
-    const tIdx = tierIndex(S.correct + (S.notes.length - S.cur));
+    const room = S.room;
+    const no = room ? room.base + S.notes.length : S.notes.length;                 // the problem's number in the room's sequence
+    const tIdx = room ? NA.tierOfNote(no) : tierIndex(S.correct + (S.notes.length - S.cur));
     if (tIdx !== S.tier) {                                         // a new stage: show it and leave some breathing room first
       S.tier = tIdx;
       tierToast(tIdx);
       if (C.breather.enabled) S.nextBeat += C.breather.beats;
     }
-    let p, tries = 0;
-    do { p = NA.makeProblem(S.levelIdx, digitTier(tIdx), S.lanes); } while (++tries < 8 && p.text === S.lastText);
-    S.lastText = p.text;
+    let p, lane;
+    if (room) {
+      const item = room.seq.at(no);
+      p = item.problem;
+      lane = item.lane;
+    } else {
+      let tries = 0;
+      do { p = NA.makeProblem(S.levelIdx, digitTier(tIdx), S.lanes); } while (++tries < 8 && p.text === S.lastText);
+      S.lastText = p.text;
+      lane = rand(0, S.lanes - 1);                                 // the problem falls down a random lane (the answer keys stay A / W / D)
+    }
     const note = {
-      i: S.notes.length, problem: p, judged: null, el: null, removed: false,
-      lane: rand(0, S.lanes - 1),                                  // the problem falls down a random lane (the answer keys stay A / W / D)
+      i: S.notes.length, no, problem: p, judged: null, el: null, removed: false,
+      lane,
       target: S.nextBeat * S.spb,
     };
     S.notes.push(note);
@@ -343,35 +372,23 @@
   const LABELS = { perfect: 'SEMPURNA!', good: 'BAGUS!', early: 'KURANG PAS!', late: 'KURANG PAS!', wrong: 'KEPELESET!', pass: 'KEPELESET!' };
   const TONES = { perfect: 'perfect', good: 'good', early: 'off', late: 'off', wrong: 'bad', pass: 'bad' };
 
-  function judge(n, kind, picked) {
+  function judge(n, kind, picked, pickedLane) {
     const p = n.problem;
     n.judged = kind;
     S.cur++;
+    const room = S.room;
     const hit = isHit(kind);
-    let gained = 0;
+    const gained = NA.Score.apply(S, kind, S.scoreMult);                              // points, combo, counters (shared with the room server)
     if (hit) {
-      gained = Math.round(C.points[kind] * mult(S.streak) * S.scoreMult);        // combo multiplier x difficulty multiplier
-      S.score += gained;
-      S.correct++;
-      S[kind]++;
-      const onBeat = kind === 'perfect' || kind === 'good';
-      if (onBeat ? true : C.offBeat.advancesCombo) {
-        S.streak++;
-        S.maxStreak = Math.max(S.maxStreak, S.streak);
-      } else if (C.offBeat.breaksCombo) {
-        S.streak = 0;
-      }
       A.correct(kind);   // the next melody note, snapped to the beat grid
     } else {
-      S.streak = 0;
-      S.lives--;
-      S.miss++;
+      if (!room) S.lives--;
       if (kind === 'wrong') {
         A.wrong();
-        S.review.push({ text: p.solution, reason: `Kamu Menjawab ${picked}` });
+        if (!room) S.review.push({ text: p.solution, reason: `Kamu Menjawab ${picked}` });
       } else {
         A.miss();
-        S.review.push({ text: p.solution, reason: 'Telat' });
+        if (!room) S.review.push({ text: p.solution, reason: 'Telat' });
       }
       el.field.classList.remove('shake');
       void el.field.offsetWidth;
@@ -386,7 +403,9 @@
     } else n.removed = true;
 
     updateHud();
-    if (S.lives <= 0 || S.correct >= S.total) {
+    if (room) {
+      if (room.onJudge) room.onJudge({ no: n.no, lane: hit ? p.correct : kind === 'wrong' ? pickedLane : null, kind });
+    } else if (S.lives <= 0 || S.correct >= S.total) {
       S.finishing = true;
       S.gameOver = S.lives <= 0;
       S.endTime = songTime() + (S.gameOver ? 0.9 : 1.1);
@@ -435,6 +454,7 @@
     if (!S || !$('screen-game').classList.contains('active')) return;
     if (e.code === 'Escape' || e.code === 'KeyP') {
       e.preventDefault();
+      if (S.room) { if (G.onRoomMenu) G.onRoomMenu(); return; }
       if (S.paused) { if (!S.cdTimer) G.resume(); } else G.pause();
       return;
     }
@@ -450,7 +470,7 @@
 
   G.press = function (lane) {
     A.wake();
-    if (!S || S.paused || S.finishing) return;
+    if (!S || S.paused || S.finishing || G.inputLocked) return;
     const t = songTime();
     processMisses(t);
     if (S.finishing) return;
@@ -468,7 +488,7 @@
     }
     if (lane !== n.problem.correct) {
       flashPad(pad, 'bad');
-      judge(n, 'wrong', n.problem.options[lane]);
+      judge(n, 'wrong', n.problem.options[lane], lane);
       return;
     }
     flashPad(pad, 'ok');
@@ -518,7 +538,7 @@
   }
 
   function updateHud() {
-    el.score.textContent = S.score.toLocaleString('en-US');
+    el.score.textContent = NA.fmtNum(S.score);
     const m = mult(S.streak);
     el.label.innerHTML = `COMBO <b>X${m}</b>`;
     const filled = m >= C.maxMultiplier ? C.comboStep : S.streak % C.comboStep;
@@ -528,9 +548,10 @@
       if (h.classList.contains('on') && !alive) h.classList.add('lost');
       h.classList.toggle('on', alive);
     });
-    const ti = tierIndex(S.correct);
+    const progress = S.room ? S.room.base + S.cur : S.correct;            // room: the tier follows the problem number
+    const ti = S.room ? NA.tierOfNote(progress) : tierIndex(progress);
     const before = C.tiers.slice(0, ti).reduce((s, t) => s + need(t), 0);
-    const inTier = Math.min(need(C.tiers[ti]), S.correct - before);
+    const inTier = Math.min(need(C.tiers[ti]), progress - before);
     el.tier.textContent = `Tahap ${ti + 1}/${C.tiers.length}`;
     el.bpm.textContent = `${S.bpm} BPM`;
     el.tierBar.style.width = `${(inTier / need(C.tiers[ti])) * 100}%`;
@@ -538,7 +559,7 @@
 
   // ---- pause ---------------------------------------------------------------------------
   G.pause = function () {
-    if (!S || S.paused) return;
+    if (!S || S.paused || S.room) return;                // a room game cannot be paused: the room's clock keeps running
     S.paused = true;
     A.suspend();
     if (G.onPause) G.onPause(true);
