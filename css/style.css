@@ -196,6 +196,34 @@
   --lobby-or-w: 240px;
   --btn-compact-h: 40px;                            /* "Atur", pencil: drawn at 40px, the ::after hit area makes it 48px */
   --lobby-line: var(--bw-s) solid var(--c-line-2);  /* the thin rules between header / columns / footer */
+  /* teacher result screen. BeratMana sizes this screen in units of the screen height (1 unit = 0.1008dvh, 0.72-1.25px), so the
+     same numbers are kept as dvh clamps here: the proportions match at 1366x768 .. 1920x1080 without a global scale unit. */
+  --result-max-w: clamp(860px, 137dvh, 1480px);       /* the frame: table + gap + podium column (BM 1360 units) */
+  --result-pad-y: clamp(24px, 3.2dvh, 36px);          /* space above the frame (BM 32 units) */
+  --result-col-gap: clamp(24px, 4dvh, 44px);          /* between table and podium column (BM 40) */
+  --result-row-gap: clamp(16px, 2.4dvh, 26px);        /* between title / podium / buttons (BM 24) */
+  --result-side: 45fr;                                /* table : podium column = 45 : 55 */
+  --result-main: 55fr;
+  --result-title-fs: clamp(30px, 4dvh, 44px);
+  --result-podium-max-w: clamp(560px, 72dvh, 784px);  /* BM 720 */
+  --result-podium-drop: clamp(56px, 7.2dvh, 78px);    /* the podium starts lower, its base lines up with the table's base (BM 72) */
+  --result-actions-max-w: clamp(440px, 56dvh, 610px); /* Tutup Ruangan + Main Lagi side by side (BM 560) */
+  --result-btn-h: clamp(52px, 7.3dvh, 80px);          /* the two buttons and CSV share this height */
+  --rt-head-h: clamp(40px, 4.8dvh, 48px);             /* table header (BM 40-48) */
+  --rt-row-h: clamp(44px, 5.2dvh, 52px);              /* table row (BM 44-52) */
+  --rt-pad-x: var(--space-4);
+  --rt-col-rank: clamp(56px, 7dvh, 72px);
+  --rt-col-score: clamp(88px, 13.5dvh, 140px);
+  --rt-badge: clamp(28px, 3.2dvh, 35px);              /* rank circle */
+  --rt-fs: clamp(15px, 2.35dvh, 19px);
+  --hpod-gap: var(--space-2);                         /* between podium blocks */
+  --hpod-h1: clamp(136px, min(24dvh, 150cqi), 240px); /* block of the 1st place; cqi = slot width; 2nd = 85%, 3rd = 80% */
+  --hpod-h2: calc(var(--hpod-h1) * 0.85);
+  --hpod-h3: calc(var(--hpod-h1) * 0.8);
+  --hpod-crown-room: 16px;                            /* above every avatar, so the three line up (the crown of a winner sits there) */
+  --hpod-who-gap: clamp(4px, 3cqi, 8px);              /* avatar -> block */
+  --hpod-rise: 400ms;
+  --hpod-step: 150ms;                                 /* the blocks rise 3rd, 2nd, 1st */
 }
 @media (max-height: 820px) { :root { --lobby-pad: 20px; --lobby-section-pad: var(--space-4); --lobby-gap: var(--space-3); } }   /* laptop heights: the lobby must fit without scrolling */
 @media (max-width: 859px) { :root { --lobby-pad: var(--space-4); --lobby-section-pad: var(--space-4); --lobby-gap: var(--space-3); } }

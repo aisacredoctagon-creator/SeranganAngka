@@ -297,21 +297,27 @@
           </div>
         </div>
 
-        <!-- result -->
-        <div id="host-result" class="host-view" hidden>
-          <div class="res2-head">
-            <h2 id="hr-title" class="res2-title">Waktu Habis</h2>
-            <p id="hr-sub" class="info-pill">-</p>
+        <!-- result: [table | title + podium + buttons], CSV under the table (same grid as BeratMana) -->
+        <div id="host-result" class="host-view hres" hidden>
+          <header class="hres-head">
+            <h2 id="hr-title" class="hres-title">Hasil Akhir</h2>
+            <p id="hr-sub" class="hres-sub"></p>
+          </header>
+          <div class="hres-board">
+            <ol id="hr-podium" class="hpod" aria-label="Podium juara"></ol>
           </div>
-          <div id="hr-podium" class="podium"></div>
-          <div class="rank-list-wrap">
-            <div class="rank-head" aria-hidden="true"><span>#</span><span>Siswa</span><span class="c-correct">Benar</span><span class="c-acc">Akurasi</span><span class="c-combo">Combo</span><span class="c-score">Skor</span></div>
-            <ol id="hr-list" class="rank-list"></ol>
-          </div>
-          <div class="res2-actions">
-            <button id="hr-csv" type="button" class="act-btn outline"><span data-icon="download" data-size="24"></span><span class="a-txt">Unduh CSV</span></button>
+          <div class="hres-actions">
             <button id="hr-close" type="button" class="act-btn outline">Tutup Ruangan</button>
             <button id="hr-again" type="button" class="act-btn primary"><span class="a-ico" data-icon="refresh" data-size="22"></span><span class="a-txt">Main Lagi</span></button>
+          </div>
+          <section class="rtab" aria-label="Daftar semua peserta">
+            <div id="hr-scroll" class="rtab-scroll" tabindex="0">
+              <div class="rtab-head" aria-hidden="true"><span class="rt-c-rank">#</span><span>Nama</span><span class="rt-c-score">Skor</span></div>
+              <ol id="hr-list" class="rtab-list"></ol>
+            </div>
+          </section>
+          <div class="hres-export">
+            <button id="hr-csv" type="button" class="rm-btn compact" title="Unduh hasil (CSV)" aria-label="Unduh hasil (CSV)"><span data-icon="download" data-size="22"></span><span>CSV</span></button>
           </div>
         </div>
       </div>

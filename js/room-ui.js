@@ -285,9 +285,95 @@
     });
   };
 
+  // ---- the teacher's final screen: podium + the full list (BeratMana structure, Serangan Angka look) -----------------------
+  /*  Podium: three fixed slots, left to right 2nd | 1st | 3rd (R.podiumSlots). Built once; render() only touches what changed.
+   *  A missing player leaves a dashed ghost block, so the layout never shifts. Heights follow the tier (a tie shares it). */
+  UI.createHostPodium = function (ol) {
+    const slots = R.PODIUM_ORDER.map((index) => {
+      const li = document.createElement('li');
+      li.className = 'hpod-slot';
+      li.dataset.place = String(index + 1);
+      li.dataset.empty = 'true';
+      li.setAttribute('aria-hidden', 'true');
+      li.innerHTML = '<span class="hpod-who"><span class="hpod-av"></span><span class="hpod-crown" aria-hidden="true"></span></span>' +
+        '<span class="hpod-block"><b class="hpod-num" aria-hidden="true"></b><span class="hpod-name"></span><span class="hpod-score"></span></span>';
+      const av = NA.avatar(null, 'lg');
+      li.querySelector('.hpod-av').appendChild(av);
+      li.querySelector('.hpod-crown').innerHTML = NA.icon('crown', 32);
+      ol.appendChild(li);
+      return { li, av, num: li.querySelector('.hpod-num'), name: li.querySelector('.hpod-name'), score: li.querySelector('.hpod-score') };
+    });
+    let sig = '';
+    return {
+      render(rows) {
+        const next = rows.slice(0, 3).map((r) => [r.key, r.rank, r.name, r.score].join('|')).join('\n');
+        if (next === sig) return;                                      // same podium: nothing to touch
+        sig = next;
+        R.podiumSlots(rows).forEach((s, i) => {
+          const o = slots[i], r = s.row;
+          o.li.dataset.empty = String(!r);
+          if (!r) {
+            delete o.li.dataset.tier;
+            o.li.removeAttribute('aria-label');
+            o.li.setAttribute('aria-hidden', 'true');
+            o.name.textContent = o.score.textContent = o.num.textContent = '';
+            return;
+          }
+          o.li.removeAttribute('aria-hidden');
+          o.li.setAttribute('aria-label', 'Peringkat ' + r.rank + ': ' + r.name + ', ' + UI.fmtNum(r.score) + ' poin');
+          o.li.dataset.tier = String(s.tier);
+          NA.setAvatar(o.av, r.avatar || { animal: 'cat', accessory: 'none' });
+          o.name.textContent = r.name;
+          o.score.textContent = UI.fmtNum(r.score);
+          o.num.textContent = String(r.rank);
+        });
+      },
+      reset() { sig = ''; },
+    };
+  };
+
+  /*  Full list: rank badge | name | score. One li per student id, so a re-paint only adds / updates / removes what changed;
+   *  off-screen rows are skipped by the browser (content-visibility in CSS), so 200 students cost no more than 20.      */
+  UI.createResultList = function (ol) {
+    const items = new Map();                                            // student key -> { li, badge, name, score, rank, text, pts }
+    let sig = '';
+    return {
+      render(rows) {
+        const next = rows.map((r) => [r.key, r.rank, r.name, r.score].join('|')).join('\n');
+        if (next === sig) return;
+        sig = next;
+        const live = new Set();
+        const order = rows.map((r) => {
+          const key = String(r.key);
+          live.add(key);
+          let it = items.get(key);
+          if (!it) {
+            const li = document.createElement('li');
+            li.className = 'rt-row';
+            li.dataset.key = key;
+            li.innerHTML = '<span class="rt-c-rank"><span class="rt-badge"></span></span><span class="rt-name"></span><span class="rt-c-score"></span>';
+            it = { li, badge: li.querySelector('.rt-badge'), name: li.querySelector('.rt-name'), score: li.querySelector('.rt-c-score'), rank: -1, text: '', pts: -1 };
+            items.set(key, it);
+          }
+          if (it.rank !== r.rank) {
+            it.rank = r.rank;
+            it.badge.textContent = String(r.rank);
+            if (r.rank <= 3) it.li.dataset.tier = String(r.rank); else delete it.li.dataset.tier;
+          }
+          if (it.text !== r.name) { it.text = r.name; it.name.textContent = r.name; it.name.title = r.name; }
+          if (it.pts !== r.score) { it.pts = r.score; it.score.textContent = UI.fmtNum(r.score); }
+          return it.li;
+        });
+        for (const [key, it] of items) if (!live.has(key)) { it.li.remove(); items.delete(key); }
+        order.forEach((li, i) => { if (ol.children[i] !== li) ol.insertBefore(li, ol.children[i] || null); });
+      },
+      reset() { sig = ''; items.clear(); ol.replaceChildren(); },
+    };
+  };
+
   // ---- confetti ----------------------------------------------------------------------------------------------------
   UI.confetti = function (host) {
-    if (reduced() || !host) return;
+    if (reduced() || !host) return () => {};
     const layer = document.createElement('div');
     layer.className = 'confetti';
     layer.setAttribute('aria-hidden', 'true');
@@ -298,7 +384,8 @@
       layer.appendChild(p);
     }
     host.appendChild(layer);
-    setTimeout(() => layer.remove(), 3800);
+    const timer = setTimeout(() => layer.remove(), 3800);
+    return () => { clearTimeout(timer); layer.remove(); };            // stop it at once (Main Lagi, closing the room)
   };
 
   // ---- make the sound clicks / hovers of the other screens work on the room screens too ----------------------------

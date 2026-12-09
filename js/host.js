@@ -9,11 +9,13 @@
   let conn = null, creds = null, st = null;           // connection, { code, hostToken }, last state from the server
   let deadline = 0;                                    // performance.now() when the current phase ends (countdown / play)
   let tick = 0, lanHost = '', prevStatus = '', shownCode = '', busy = false;
-  let confettiFor = '';
+  let confettiFor = '', stopConfetti = null;            // the confetti of this result (cancelled with the screen)
   let paintRaf = 0, copyTimer = 0;                     // one paint per frame (a burst of joins / leaves = one update); the "Tersalin!" timer
   const dirty = { players: false, deck: false, live: false, result: false, first: false };
   const chips = new Map();                              // student id -> { el, name, off, av }: only what changed is touched
 
+  const podium = UI.createHostPodium($('hr-podium')), results = UI.createResultList($('hr-list'));   // built once, painted per change
+  UI.result = { podium, list: results };                                                                  // the debug panel paints the same components
   const show = (n) => NA.UI.show(n);
   const views = { lobby: $('host-lobby'), live: $('host-live'), result: $('host-result') };
   function setView(name) {
@@ -99,6 +101,7 @@
     creds = null;
     st = null;
     resetRoster();
+    clearResult();
     UI.countdown.hide();
     UI.connection('closed');
     UI.closeModal();
@@ -144,6 +147,7 @@
   }
 
   function onPhase(status, from) {
+    if (status !== 'ended') clearResult();                                          // Main Lagi / a new round: no leftovers of the last one
     if (status === 'lobby') { setView('lobby'); UI.countdown.hide(); confettiFor = ''; }
     else if (status === 'countdown') { setView('lobby'); }
     else if (status === 'playing') { setView('live'); if (from === 'countdown') UI.countdown.go(); }
@@ -307,31 +311,30 @@
 
   // ---- result ----------------------------------------------------------------------------------------------------------------
   function paintResult(first) {
-    const rows = st.players.map(toRow);
-    $('hr-title').textContent = R.END_TEXT[st.endReason] || 'Selesai';
-    $('hr-sub').textContent = `${st.settings ? R.settingsSummary(st.settings) : ''} • ${rows.length} siswa`;
-    UI.podium($('hr-podium'), rows);
-    UI.renderRankList($('hr-list'), rows, { still: true });
+    const rows = st.players.map(toRow);                              // the server already ranked them (a full tie shares the number)
+    $('hr-sub').textContent = R.END_TEXT[st.endReason] || 'Selesai';
+    podium.render(rows);                                             // both skip the work when nothing changed (same signature)
+    results.render(rows);
     $('hr-csv').disabled = rows.length === 0;
-    if (first && confettiFor !== st.code + st.endReason) { confettiFor = st.code + st.endReason; UI.confetti($('screen-host')); }
+    if (first && confettiFor !== st.code + st.endReason) { confettiFor = st.code + st.endReason; if (stopConfetti) stopConfetti(); stopConfetti = UI.confetti($('screen-host')); }
+  }
+  function clearResult() {
+    if (stopConfetti) { stopConfetti(); stopConfetti = null; }
+    podium.reset();
+    results.reset();
   }
 
   function downloadCsv() {
-    if (!st) return;
-    const safe = (v) => {
-      let t = String(v);
-      if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;                         // a name must never turn into a spreadsheet formula
-      return '"' + t.replace(/"/g, '""') + '"';
-    };
-    const lines = [['Peringkat', 'Nama', 'Skor', 'Benar', 'Terlewat', 'Akurasi (%)', 'Combo Maks']];
-    st.players.forEach((p) => lines.push([p.rank, p.name, p.score, p.correct, p.miss, p.accuracy, p.maxStreak]));
-    const csv = '﻿' + lines.map((r) => r.map(safe).join(';')).join('\r\n');            // ';' opens neatly in Indonesian Excel
+    if (!st || !st.players.length) return;
+    const url = URL.createObjectURL(new Blob(['\uFEFF', R.resultsCsv(st.players)], { type: 'text/csv;charset=utf-8' }));   // built on click, not before
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = `hasil-serangan-angka-${st.code}.csv`;
-    document.body.appendChild(a);
+    a.href = url;
+    a.download = R.resultsFileName();
+    a.hidden = true;
+    document.body.append(a);
     a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);                   // the browser has started the download by then
   }
 
   async function playAgain() {

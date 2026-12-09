@@ -230,3 +230,35 @@ test('malformed messages are ignored, not crashing', () => {
   for (const raw of ['', 'nope', '[]', '{"id":"x"}', '{"id":1}', '{"id":1,"op":5}']) ctx.room.receive(c, raw);
   assert.equal(c.sent.length, 0);
 });
+
+test('result podium: 2nd | 1st | 3rd, a tie shares the tier, missing players leave empty slots', () => {
+  const R = NA.Room;
+  const row = (rank, name) => ({ rank, name });
+  const plain = (a) => Array.from(a);                                   // the room code runs in a vm sandbox: arrays come from another realm
+  const names = (s) => plain(s.map((x) => (x.row ? x.row.name : '-')));
+  // the picture of the reference: 1, 1, 3, 3, 3, 3
+  const six = [row(1, 'Budi'), row(1, 'Ani'), row(3, 'Fajar'), row(3, 'Gita'), row(3, 'Dewi'), row(3, 'Eko')];
+  const a = R.podiumSlots(six);
+  assert.deepEqual(names(a), ['Ani', 'Budi', 'Fajar']);
+  assert.deepEqual(plain(a.map((x) => x.tier)), [1, 1, 3]);
+  assert.deepEqual(plain(a.map((x) => x.place)), [2, 1, 3]);
+  // everyone tied: three winners, same tier
+  assert.deepEqual(plain(R.podiumSlots([row(1, 'a'), row(1, 'b'), row(1, 'c'), row(1, 'd')]).map((x) => x.tier)), [1, 1, 1]);
+  // 1, 2, 2, 2: the third slot is the third row, which is a rank 2
+  assert.deepEqual(plain(R.podiumSlots([row(1, 'a'), row(2, 'b'), row(2, 'c'), row(2, 'd')]).map((x) => x.tier)), [2, 1, 2]);
+  // one player / two players
+  const one = R.podiumSlots([row(1, 'solo')]);
+  assert.deepEqual(names(one), ['-', 'solo', '-']);
+  assert.deepEqual(plain(one.map((x) => x.tier)), [0, 1, 0]);
+  assert.deepEqual(names(R.podiumSlots([row(1, 'a'), row(2, 'b')])), ['b', 'a', '-']);
+  assert.deepEqual(plain(R.podiumSlots([]).map((x) => x.row)), [null, null, null]);
+});
+
+test('results csv: rank, name, score; CRLF; formulas and commas are safe', () => {
+  const R = NA.Room;
+  assert.equal(R.resultsCsv([]), 'Peringkat,Nama,Skor\r\n');
+  const csv = R.resultsCsv([{ rank: 1, name: 'Ani', score: 45 }, { rank: 1, name: '=SUM(A1)', score: 45 }, { rank: 3, name: 'Budi, "B"', score: 1500 }]);
+  assert.equal(csv, 'Peringkat,Nama,Skor\r\n1,Ani,45\r\n1,\'=SUM(A1),45\r\n3,"Budi, ""B""",1500\r\n');
+  assert.equal(R.resultsFileName(new Date(2026, 11, 9)), 'hasil-serangan-angka-2026-12-09.csv');
+  assert.equal(R.csvCell(NaN), '');
+});

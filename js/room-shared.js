@@ -108,4 +108,28 @@
     server: 'Gangguan di server. Coba lagi.',
   };
   R.END_TEXT = { time: 'Waktu habis', host: 'Diakhiri guru', 'all-left': 'Semua siswa sudah keluar' };
+
+  // ---- the teacher's final screen (BeratMana rules, kept as they are) --------------------------------------------------
+  /** Podium slots left to right: 2nd, 1st, 3rd of the ranked list (index into the list). A full tie shares the tier, so two
+   *  winners stand side by side at the same height; a missing player leaves an empty ghost block, never a hole. */
+  R.PODIUM_ORDER = [1, 0, 2];
+  R.podiumSlots = (rows) => R.PODIUM_ORDER.map((index) => {
+    const row = rows[index] || null;
+    return { place: index + 1, row, tier: row ? Math.min(3, Math.max(1, row.rank)) : 0 };
+  });
+
+  /** One CSV cell. Text starting with = + - @ (or tab / CR) gets a leading ' so a spreadsheet never runs it as a formula. */
+  R.csvCell = (value) => {
+    if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
+    let s = String(value);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  /** Rank, name, score; CRLF between lines (RFC 4180, opens in Excel). The UTF-8 BOM is added when the file is made. */
+  R.resultsCsv = (rows) => [['Peringkat', 'Nama', 'Skor'], ...rows.map((r) => [r.rank, r.name, r.score])]
+    .map((cells) => cells.map(R.csvCell).join(',')).join('\r\n') + '\r\n';
+  R.resultsFileName = (date) => {
+    const d = date || new Date(), pad = (n) => String(n).padStart(2, '0');
+    return `hasil-serangan-angka-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.csv`;
+  };
 })();

@@ -75,7 +75,18 @@
     $('host-start').disabled = !P.length;
   };
   const hostLive = () => { hostView('live'); $('live-summary').textContent = 'Penjumlahan • 60 BPM • 2 menit'; $('live-time').textContent = '1:23'; NA.RoomUI.renderRankList($('live-board'), rows(), { bars: true, still: true }); };
-  const hostResult = () => { hostView('result'); $('hr-sub').textContent = 'Penjumlahan • 60 BPM'; NA.RoomUI.podium($('hr-podium'), rows()); NA.RoomUI.renderRankList($('hr-list'), rows(), { still: true }); };
+  // the teacher's final screen, painted by the same components host.js uses. 'six' = the picture of the reference (ties 1,1,3,3,3,3)
+  const resultRows = (kind) => {
+    const sets = {
+      six: [['Budi', 45, 1], ['Ani', 45, 1], ['Fajar', 15, 3], ['Gita', 15, 3], ['Dewi', 15, 3], ['Eko', 15, 3]],
+      one: [['Budi', 45, 1]],
+      two: [['Budi', 45, 1], ['Ani', 45, 1]],
+      three: [['Budi', 45, 1], ['Ani', 45, 1], ['Fajar', 45, 1]],
+      forty: Array.from({ length: 40 }, (_, i) => [i === 2 ? 'Nama Lima Belas' : i === 5 ? 'Andi Pratama Putra Wijaya' : 'Siswa ' + (i + 1), 3000 - i * 45, i + 1]),
+    };
+    return sets[kind || 'six'].map(([name, score, rank], i) => ({ key: i + 1, rank, name, avatar: null, score }));
+  };
+  const hostResult = (kind) => { hostView('result'); $('hr-sub').textContent = NA.Room.END_TEXT.host; const r = resultRows(kind); NA.RoomUI.result.podium.render(r); NA.RoomUI.result.list.render(r); $('hr-csv').disabled = !r.length; };
   const studentResult = () => { stopGame(); NA.UI.show('sresult'); NA.RoomUI.podium($('sr-podium'), rows()); NA.RoomUI.renderRankList($('sr-list'), rows(), { still: true }); $('sr-name').textContent = 'Budi'; $('sr-rank-num').textContent = '3'; $('sr-rank-of').textContent = '14'; };
   const studentWait = (alone) => { stopGame(); NA.UI.show('wait'); $('wait-name').textContent = 'Halo, Budi!'; const f = $('wait-friends'); f.hidden = false; f.innerHTML = alone ? '<span class="friends-text">Kamu yang pertama masuk!</span>' : '<span class="friends-text">Ada 13 teman di sini</span>'; };
   const roomGame = () => {                                // the student's game inside a room (HUD with time + rank)
@@ -102,7 +113,11 @@
     ['S9.1', 'Guru: lobi + siswa', () => hostLobby(14)],
     ['S9.0', 'Guru: lobi kosong', () => hostLobby(0)],
     ['S9.2', 'Guru: papan langsung', hostLive],
-    ['S9.3', 'Guru: hasil', hostResult],
+    ['S9.3', 'Guru: hasil (6 siswa, seri)', () => hostResult('six')],
+    ['S9.3a', 'Guru: hasil, 1 siswa', () => hostResult('one')],
+    ['S9.3b', 'Guru: hasil, 2 seri juara 1', () => hostResult('two')],
+    ['S9.3c', 'Guru: hasil, 3 seri semua', () => hostResult('three')],
+    ['S9.3d', 'Guru: hasil, 40 siswa', () => hostResult('forty')],
   ];
   const OVERLAYS = [
     ['O1', 'Jeda', () => $('overlay-pause').classList.toggle('open')],
