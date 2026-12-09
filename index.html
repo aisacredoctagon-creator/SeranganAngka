@@ -207,20 +207,27 @@
       </header>
       <div class="rm-scroll">
         <div class="wait">
-          <section class="wait-hero" aria-label="Karaktermu">
-            <div class="wait-stage"><div id="wait-avatar" class="wait-avatar"></div></div>
-            <h2 id="wait-name" class="wait-name">Halo!</h2>
-            <p id="wait-status" class="wait-status" role="status"><span>Menunggu guru memulai</span><i class="dots-wait" aria-hidden="true"><i></i><i></i><i></i></i></p>
-            <div id="wait-friends" class="friends" hidden></div>
-          </section>
-          <section class="rm-card pick" aria-label="Pilih karakter">
-            <h3 class="pick-title">Pilih Karakter</h3>
-            <div class="pick-tabs" role="tablist" aria-label="Bagian karakter">
-              <button type="button" role="tab" id="tab-animal" class="pick-tab" data-tab="animal" aria-selected="true" aria-controls="pick-grid">Hewan</button>
-              <button type="button" role="tab" id="tab-accessory" class="pick-tab" data-tab="accessory" aria-selected="false" aria-controls="pick-grid">Aksesori</button>
+          <section class="wait-side" aria-label="Karaktermu">
+            <p class="room-chip">Ruangan <b id="wait-code">------</b></p>
+            <div class="wait-body">
+              <div class="wait-stage-box"><div class="wait-stage"><div id="wait-avatar" class="wait-avatar"></div></div></div>
+              <h2 id="wait-name" class="wait-name">Halo!</h2>
             </div>
-            <div id="pick-grid" class="pick-grid" role="tabpanel" aria-labelledby="tab-animal"></div>
           </section>
+          <div class="wait-main">
+            <section class="rm-card pick" aria-label="Pilih karakter">
+              <h3 class="pick-title">Pilih Karakter</h3>
+              <div class="pick-tabs" role="tablist" aria-label="Bagian karakter">
+                <button type="button" role="tab" id="tab-animal" class="pick-tab" data-tab="animal" aria-selected="true" aria-controls="pick-grid">Hewan</button>
+                <button type="button" role="tab" id="tab-accessory" class="pick-tab" data-tab="accessory" aria-selected="false" aria-controls="pick-grid">Aksesori</button>
+              </div>
+              <div id="pick-grid" class="pick-grid" role="tabpanel" aria-labelledby="tab-animal"></div>
+            </section>
+            <div class="wait-foot">
+              <p id="wait-status" class="wait-status" role="status"><span>Menunggu guru memulai</span><i class="dots-wait" aria-hidden="true"><i></i><i></i><i></i></i></p>
+              <div id="wait-friends" class="friends" hidden><span class="friends-stack" aria-hidden="true"></span><span class="friends-text" hidden></span></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -325,40 +332,22 @@
   </section>
 
   <!-- ============ ROOM: RESULT (student) ============ -->
-  <section id="screen-sresult" class="screen" aria-label="Hasil ruangan">
+  <section id="screen-sresult" class="screen" aria-labelledby="sr-title">
     <div class="wrap rm">
       <div class="rm-scroll">
         <div class="sres">
-          <div class="res2-head">
-            <h2 id="sr-title" class="res2-title">Waktu Habis</h2>
-            <p id="sr-sub" class="info-pill">-</p>
-          </div>
-          <div class="sres-grid">
-            <section class="rm-card sres-me" aria-label="Hasilmu">
-              <div id="sr-avatar" class="sres-avatar"></div>
-              <p class="sres-name" id="sr-name">-</p>
-              <p class="sres-rank" id="sr-rank" role="status"><span class="sres-rank-label">Kamu peringkat</span><b id="sr-rank-num">-</b><span class="sres-rank-of">dari <span id="sr-rank-of">-</span> siswa</span></p>
-              <div class="sres-stats">
-                <div class="r-stat"><div class="r-label">Skor</div><div id="sr-score" class="r-num">0</div></div>
-                <div class="r-stat"><div class="r-label">Akurasi</div><div id="sr-acc" class="r-num">0%</div></div>
-                <div class="r-stat"><div class="r-label">Benar</div><div id="sr-correct" class="r-num">0</div></div>
-                <div class="r-stat"><div class="r-label">Combo Max</div><div id="sr-combo" class="r-num">×0</div></div>
-              </div>
-            </section>
-            <section class="sres-board" aria-label="Papan peringkat">
-              <div id="sr-podium" class="podium"></div>
-              <div class="rank-list-wrap">
-                <div class="rank-head" aria-hidden="true"><span>#</span><span>Siswa</span><span class="c-correct">Benar</span><span class="c-score">Skor</span></div>
-                <ol id="sr-list" class="rank-list"></ol>
-              </div>
-            </section>
-          </div>
-          <div class="res2-actions sres-actions">
-            <p id="sr-wait" class="sres-wait" role="status">Menunggu hasil dari guru…</p>
-            <button id="sr-leave" type="button" class="act-btn outline">Balik Menu</button>
-          </div>
+          <header class="sres-head">
+            <h2 id="sr-title" class="res2-title">Permainan Selesai</h2>
+            <p id="sr-rank" class="sres-rank" role="status">Kamu peringkat <b id="sr-rank-num">…</b> <span class="sres-rank-of">dari <span id="sr-rank-of">…</span> siswa</span></p>
+            <p id="sr-wait" class="sres-wait"></p>
+          </header>
+          <ol id="sr-podium" class="hpod" aria-label="Podium juara" hidden></ol>
+          <section id="sr-rest" class="sres-rest" aria-label="Peringkat 4 dan seterusnya" hidden>
+            <div class="rank-list-wrap"><ol id="sr-list" class="rank-list"></ol></div>
+          </section>
         </div>
       </div>
+      <div class="sres-bar"><button id="sr-leave" type="button" class="act-btn outline">Keluar</button></div>
     </div>
   </section>
 

@@ -119,6 +119,8 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
 
   /* ---- font-size scale (floor: --fs-xs = 12px; 11px and below are not used) ---- */
   --fs-xs: 12px;
@@ -224,6 +226,23 @@
   --hpod-who-gap: clamp(4px, 3cqi, 8px);              /* avatar -> block */
   --hpod-rise: 400ms;
   --hpod-step: 150ms;                                 /* the blocks rise 3rd, 2nd, 1st */
+
+  /* student waiting room + student result (classroom contract, BeratMana): one centred column, two columns from 768px */
+  --wait-max-w: 880px;                                /* content width of the waiting room */
+  --wait-panel-w: 440px;                              /* right column = picker panel = status row */
+  --wait-col-gap: var(--space-8);
+  --wait-gap: clamp(12px, 2.4dvh, 24px);              /* phone: between chip / character / greeting / panel / status */
+  --wait-hero-min: 112px;
+  --wait-hero-max: 320px;
+  --wait-hero-fill: clamp(var(--wait-hero-min), min(100cqi, 100cqh), var(--wait-hero-max));   /* the shorter side of the room left (cq units resolve on .wait-stage-box) */
+  --wait-friends-gap: var(--space-3);
+  --wait-friend-av: 44px;
+  --sres-max-w: 640px;                                /* the result column = the podium */
+  --sres-gap: var(--space-5);                         /* between title / rank line / podium / list */
+  --sres-bar-bg: var(--c-bg);                         /* solid, same as the screen */
+  --sres-bar-line: var(--c-line-2);
+  --sres-bar-pad-y: var(--space-3);
+  --sres-btn-max-w: 420px;
 }
 @media (max-height: 820px) { :root { --lobby-pad: 20px; --lobby-section-pad: var(--space-4); --lobby-gap: var(--space-3); } }   /* laptop heights: the lobby must fit without scrolling */
 @media (max-width: 859px) { :root { --lobby-pad: var(--space-4); --lobby-section-pad: var(--space-4); --lobby-gap: var(--space-3); } }

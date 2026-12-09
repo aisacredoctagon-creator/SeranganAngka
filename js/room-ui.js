@@ -262,29 +262,6 @@
     }
   };
 
-  // ---- podium (the first three of the list) -----------------------------------------------------------------------
-  UI.podium = function (el, rows, meKey) {
-    el.innerHTML = '';
-    const top = rows.slice(0, 3);
-    el.hidden = top.length === 0;
-    el.classList.toggle('single', top.length === 1);
-    const order = [top[1], top[0], top[2]];                          // 2nd left, 1st centre, 3rd right
-    order.forEach((r, slot) => {
-      const col = document.createElement('div');
-      col.className = `pod pod-${slot === 1 ? 1 : slot === 0 ? 2 : 3}`;
-      if (!r) { col.classList.add('empty'); col.setAttribute('aria-hidden', 'true'); el.appendChild(col); return; }
-      col.dataset.rank = r.rank;
-      if (meKey !== undefined && String(meKey) === String(r.key)) col.classList.add('me');
-      const crown = r.rank === 1 ? `<span class="pod-crown">${NA.icon('crown', 28)}</span>` : '';
-      col.innerHTML = `${crown}<span class="pod-av"></span><span class="pod-name"></span><span class="pod-score"></span><span class="pod-block"><b></b></span>`;
-      col.querySelector('.pod-av').appendChild(NA.avatar(r.avatar, 'lg'));
-      col.querySelector('.pod-name').textContent = r.name;
-      col.querySelector('.pod-score').textContent = UI.fmtNum(r.score);
-      col.querySelector('.pod-block b').textContent = r.rank;
-      el.appendChild(col);
-    });
-  };
-
   // ---- the teacher's final screen: podium + the full list (BeratMana structure, Serangan Angka look) -----------------------
   /*  Podium: three fixed slots, left to right 2nd | 1st | 3rd (R.podiumSlots). Built once; render() only touches what changed.
    *  A missing player leaves a dashed ghost block, so the layout never shifts. Heights follow the tier (a tie shares it). */
@@ -296,7 +273,7 @@
       li.dataset.empty = 'true';
       li.setAttribute('aria-hidden', 'true');
       li.innerHTML = '<span class="hpod-who"><span class="hpod-av"></span><span class="hpod-crown" aria-hidden="true"></span></span>' +
-        '<span class="hpod-block"><b class="hpod-num" aria-hidden="true"></b><span class="hpod-name"></span><span class="hpod-score"></span></span>';
+        '<span class="hpod-block"><b class="hpod-num" aria-hidden="true"></b><span class="hpod-name"></span><span class="hpod-score"></span><span class="hpod-you" aria-hidden="true">kamu</span></span>';
       const av = NA.avatar(null, 'lg');
       li.querySelector('.hpod-av').appendChild(av);
       li.querySelector('.hpod-crown').innerHTML = NA.icon('crown', 32);
@@ -305,8 +282,8 @@
     });
     let sig = '';
     return {
-      render(rows) {
-        const next = rows.slice(0, 3).map((r) => [r.key, r.rank, r.name, r.score].join('|')).join('\n');
+      render(rows, meKey) {                                            // meKey (student screen): that student's slot gets the "kamu" tag
+        const next = rows.slice(0, 3).map((r) => [r.key, r.rank, r.name, r.score].join('|')).join('\n') + '#' + meKey;
         if (next === sig) return;                                      // same podium: nothing to touch
         sig = next;
         R.podiumSlots(rows).forEach((s, i) => {
@@ -314,13 +291,16 @@
           o.li.dataset.empty = String(!r);
           if (!r) {
             delete o.li.dataset.tier;
+            delete o.li.dataset.self;
             o.li.removeAttribute('aria-label');
             o.li.setAttribute('aria-hidden', 'true');
             o.name.textContent = o.score.textContent = o.num.textContent = '';
             return;
           }
           o.li.removeAttribute('aria-hidden');
-          o.li.setAttribute('aria-label', 'Peringkat ' + r.rank + ': ' + r.name + ', ' + UI.fmtNum(r.score) + ' poin');
+          const me = meKey !== undefined && String(meKey) === String(r.key);
+          o.li.dataset.self = String(me);
+          o.li.setAttribute('aria-label', 'Peringkat ' + r.rank + ': ' + r.name + (me ? ' (kamu)' : '') + ', ' + UI.fmtNum(r.score) + ' poin');
           o.li.dataset.tier = String(s.tier);
           NA.setAvatar(o.av, r.avatar || { animal: 'cat', accessory: 'none' });
           o.name.textContent = r.name;

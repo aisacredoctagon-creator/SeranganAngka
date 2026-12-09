@@ -188,6 +188,7 @@
     const left = deadline - performance.now();
     if (st.status === 'countdown') {
       const n = Math.ceil(left / 1000);
+      paintWaitStatus();
       if (n >= 1) UI.countdown.show(Math.min(n, 3));
       else if (!playing && !starting) begin();                       // 0: everybody starts together, no waiting for the message
     } else if (st.status === 'playing' && playing) {
@@ -206,27 +207,38 @@
     const before = hero.firstChild.dataset.avatar;
     NA.setAvatar(hero.firstChild, me.avatar);
     if (before && before !== hero.firstChild.dataset.avatar) { hero.classList.remove('pop'); void hero.offsetWidth; hero.classList.add('pop'); }
-    const starting = st.status === 'countdown';
-    $('wait-status').firstElementChild.textContent = starting ? 'Bersiap, permainan akan dimulai' : 'Menunggu guru memulai';
+    const code = sess ? sess.code : '------';
+    if ($('wait-code').textContent !== code) $('wait-code').textContent = code;
+    paintWaitStatus();
     paintFriends();
     paintPicker();
   }
 
+  // the status line under the picker: "Menunggu guru memulai" + dots, or the countdown (the big number is the game's own overlay)
+  function paintWaitStatus() {
+    const counting = st.status === 'countdown';
+    const text = counting ? `Permainan dimulai dalam ${Math.max(1, Math.ceil((deadline - performance.now()) / 1000))}…` : 'Menunggu guru memulai';
+    const label = $('wait-status').firstElementChild;
+    if (label.textContent !== text) label.textContent = text;
+    $('wait-status').lastElementChild.hidden = counting;
+  }
+
+  // friends row: avatars are kept and updated in place (no rebuild); hidden when there are no friends
   function paintFriends() {
-    const box = $('wait-friends');
+    const box = $('wait-friends'), stack = box.firstElementChild, more = box.lastElementChild;
     const others = Math.max(0, (st.count || 1) - 1);
-    box.hidden = false;
-    box.innerHTML = '';
-    if (!others) { box.innerHTML = '<span class="friends-text">Kamu yang pertama masuk!</span>'; return; }
-    const stack = document.createElement('span');
-    stack.className = 'friends-stack';
-    (st.friends || []).forEach((f) => stack.appendChild(NA.avatar(f, 'sm')));
-    box.appendChild(stack);
-    const more = others - (st.friends || []).length;
-    const t = document.createElement('span');
-    t.className = 'friends-text';
-    t.textContent = more > 0 ? `+${more} teman lagi` : `${others} teman di ruangan`;
-    box.appendChild(t);
+    const shown = (st.friends || []).slice(0, others);
+    const rest = Math.max(0, others - shown.length);
+    shown.forEach((f, i) => {
+      if (stack.children[i]) NA.setAvatar(stack.children[i], f);
+      else stack.appendChild(NA.avatar(f, 'sm'));
+    });
+    while (stack.children.length > shown.length) stack.lastElementChild.remove();
+    stack.hidden = shown.length === 0;
+    const text = rest > 0 ? `+${rest} Teman` : '';
+    if (more.textContent !== text) more.textContent = text;
+    more.hidden = rest === 0;
+    box.hidden = shown.length === 0 && rest === 0;
   }
 
   function paintPicker() {
@@ -377,28 +389,25 @@
   }
 
   // ---- result ----------------------------------------------------------------------------------------------------------------------
+  const OVER_TITLE = { time: 'Waktu Habis!', host: 'Permainan Selesai', 'all-left': 'Permainan Selesai' };
+  const podium = UI.createHostPodium($('sr-podium'));       // the same podium as the teacher's, built once
+  UI.studentResult = { podium };                            // the debug panel paints through the same instance
   function paintResult(first) {
-    const s = st, stt = s.stats || mine || NA.Score.newStats();
-    const board = s.board;
-    $('sr-title').textContent = R.END_TEXT[s.endReason] || 'Selesai';
-    $('sr-sub').textContent = s.settings ? R.settingsSummary(s.settings) : '';
-    $('sr-name').textContent = s.me.name;
-    const av = $('sr-avatar');
-    if (!av.firstChild) av.appendChild(NA.avatar(s.me.avatar, 'hero', true));
-    NA.setAvatar(av.firstChild, s.me.avatar);
-    $('sr-score').textContent = UI.fmtNum(stt.score);
-    $('sr-acc').textContent = `${Math.round(NA.Score.accuracy(stt) * 100)}%`;
-    $('sr-correct').textContent = String(stt.correct);
-    $('sr-combo').textContent = `×${stt.maxStreak}`;
+    const s = st, board = s.board;
+    const title = OVER_TITLE[s.endReason] || 'Permainan Selesai';
+    if ($('sr-title').textContent !== title) $('sr-title').textContent = title;
     const final = !!board;
     $('sr-rank-num').textContent = final && s.rank ? String(s.rank) : '…';
     $('sr-rank-of').textContent = final ? String(s.count) : '…';
     $('sr-rank').dataset.state = final ? 'final' : 'wait';
     $('sr-wait').textContent = final ? 'Menunggu guru: bisa main lagi atau menutup ruangan.' : 'Menghitung hasil akhir…';
-    if (!board) { $('sr-podium').hidden = true; $('sr-list').replaceChildren(); return; }
+    if (!board) { $('sr-podium').hidden = true; $('sr-rest').hidden = true; $('sr-list').replaceChildren(); podium.reset(); return; }
     const rows = board.map((b) => ({ key: b.name, rank: b.rank, name: b.name, avatar: b.avatar, score: b.score, correct: b.correct, accuracy: b.accuracy, maxStreak: b.maxStreak }));
-    UI.podium($('sr-podium'), rows, s.me.name);
-    UI.renderRankList($('sr-list'), rows, { meKey: s.me.name, still: true });
+    $('sr-podium').hidden = false;
+    podium.render(rows, s.me.name);
+    const rest = rows.slice(3);                                // ranks 4+; the first three are on the podium
+    $('sr-rest').hidden = rest.length === 0;
+    UI.renderRankList($('sr-list'), rest, { meKey: s.me.name, still: true });
     if (first && s.rank && s.rank <= 3) UI.confetti($('screen-sresult'));
   }
 
