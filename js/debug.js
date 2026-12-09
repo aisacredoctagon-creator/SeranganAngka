@@ -63,7 +63,7 @@
   // ---- fake room data (no server needed) ---------------------------------------------------------------------------------
   const NAMES = ['Budi', 'Siti', 'Andi Pratama Putra', 'Dewi', 'Rizky', 'Ayu', 'Fajar', 'Lestari', 'Bagus', 'Nina', 'Yoga', 'Tiara', 'Eko', 'Wulan'];
   const people = () => NAMES.map((name, i) => ({ id: i + 1, name, online: i !== 3 }));
-  const rows = () => NAMES.map((name, i) => ({ key: i + 1, rank: i + 1, name, avatar: null, score: 3000 - i * 170, correct: 20 - i, accuracy: 0.9 - i * 0.04, maxStreak: 9 - (i % 5), online: i !== 3, me: i === 2 }));
+  const rows = () => NAMES.map((name, i) => ({ key: i + 1, rank: i + 1, name, avatar: null, score: 3000 - i * 170, correct: 20 - i, accuracy: Math.round((0.9 - i * 0.04) * 100), maxStreak: 9 - (i % 5), online: i !== 3, me: i === 2 }));
   const hostView = (v) => { stopGame(); NA.UI.show('host'); ['lobby', 'live', 'result'].forEach((k) => { $('host-' + k).hidden = k !== v; }); $('screen-host').dataset.view = v; };
   const hostLobby = (n) => {
     hostView('lobby');
@@ -74,7 +74,8 @@
     P.forEach((p) => { const c = document.createElement('div'); c.className = 'chip' + (p.online ? '' : ' offline'); c.innerHTML = '<span class="chip-av"></span><span class="chip-name"></span>'; c.firstChild.appendChild(NA.avatar(null, 'md')); c.querySelector('.chip-name').textContent = p.name; g.appendChild(c); });
     $('host-start').disabled = !P.length;
   };
-  const hostLive = () => { hostView('live'); $('live-summary').textContent = 'Penjumlahan • 60 BPM • 2 menit'; $('live-time').textContent = '1:23'; NA.RoomUI.renderRankList($('live-board'), rows(), { bars: true, still: true }); };
+  const manyRows = (n) => Array.from({ length: n }, (_, i) => ({ key: i + 1, rank: i + 1, name: i === 2 ? 'Nama Lima Belas' : 'Siswa ' + (i + 1), avatar: null, score: 6000 - i * 90, correct: 40 - (i % 40), accuracy: 95 - (i % 50), maxStreak: 5, online: i % 7 !== 3 }));
+  const hostLive = (n) => { hostView('live'); $('live-time').textContent = '1:23'; const r = n === undefined ? rows() : manyRows(n); $('live-empty').hidden = r.length > 0; NA.RoomUI.renderRankList($('live-board'), r, { bars: true, still: true }); };
   // the teacher's final screen, painted by the same components host.js uses. 'six' = the picture of the reference (ties 1,1,3,3,3,3)
   const resultRows = (kind) => {
     const sets = {
@@ -98,7 +99,7 @@
     $('sr-title').textContent = o.reason || 'Waktu Habis!';
     $('sr-rank-num').textContent = o.wait ? '…' : String(list[me - 1].rank); $('sr-rank-of').textContent = o.wait ? '…' : String(n);
     $('sr-rank').dataset.state = o.wait ? 'wait' : 'final';
-    $('sr-wait').textContent = o.wait ? 'Menghitung hasil akhir…' : 'Menunggu guru: bisa main lagi atau menutup ruangan.';
+    $('sr-wait').textContent = o.wait ? 'Menghitung hasil akhir…' : '';
     if (o.wait) { $('sr-podium').hidden = true; $('sr-rest').hidden = true; $('sr-list').replaceChildren(); NA.RoomUI.studentResult.podium.reset(); return; }
     $('sr-podium').hidden = false; NA.RoomUI.studentResult.podium.render(list, myName);
     $('sr-rest').hidden = n <= 3; NA.RoomUI.renderRankList($('sr-list'), list.slice(3), { meKey: myName, still: true });
@@ -147,7 +148,10 @@
     ['S9', 'Guru: buat ruangan (asli)', () => { stopGame(); NA.UI.show('home'); document.querySelector('[data-act="host"]').click(); }],
     ['S9.1', 'Guru: lobi + siswa', () => hostLobby(14)],
     ['S9.0', 'Guru: lobi kosong', () => hostLobby(0)],
-    ['S9.2', 'Guru: papan langsung', hostLive],
+    ['S9.2', 'Guru: papan langsung', () => hostLive()],
+    ['S9.2a', 'Guru: papan langsung, 0 siswa', () => hostLive(0)],
+    ['S9.2b', 'Guru: papan langsung, 1 siswa', () => hostLive(1)],
+    ['S9.2c', 'Guru: papan langsung, 40 siswa', () => hostLive(40)],
     ['S9.3', 'Guru: hasil (6 siswa, seri)', () => hostResult('six')],
     ['S9.3a', 'Guru: hasil, 1 siswa', () => hostResult('one')],
     ['S9.3b', 'Guru: hasil, 2 seri juara 1', () => hostResult('two')],

@@ -131,16 +131,12 @@
   }
 
   async function leaveRoom() {
-    const wasPlaying = G.isRoom();
-    const ok = await UI.confirm({ title: 'Keluar dari ruangan?', text: wasPlaying ? 'Permainan sedang berjalan. Kalau keluar, kamu tidak bisa ikut lagi di putaran ini.' : 'Kamu bisa masuk lagi dengan kode yang sama selama permainan belum dimulai.', ok: 'Keluar', cancel: 'Tetap di sini', danger: true });
-    if (!ok) return;
     try { if (conn) await conn.request('student:leave'); } catch (e) { /* the server drops us anyway */ }
     leave(true);
   }
   $('wait-leave').addEventListener('click', leaveRoom);
   $('rmm-leave').addEventListener('click', leaveRoom);
   $('sr-leave').addEventListener('click', async () => { try { if (conn) await conn.request('student:leave'); } catch (e) { /* ignore */ } leave(true); });
-  $('wait-help').addEventListener('click', () => UI.howTo());
 
   // ---- state -----------------------------------------------------------------------------------------------------------
   function apply(s, again) {
@@ -400,7 +396,7 @@
     $('sr-rank-num').textContent = final && s.rank ? String(s.rank) : '…';
     $('sr-rank-of').textContent = final ? String(s.count) : '…';
     $('sr-rank').dataset.state = final ? 'final' : 'wait';
-    $('sr-wait').textContent = final ? 'Menunggu guru: bisa main lagi atau menutup ruangan.' : 'Menghitung hasil akhir…';
+    $('sr-wait').textContent = final ? '' : 'Menghitung hasil akhir…';
     if (!board) { $('sr-podium').hidden = true; $('sr-rest').hidden = true; $('sr-list').replaceChildren(); podium.reset(); return; }
     const rows = board.map((b) => ({ key: b.name, rank: b.rank, name: b.name, avatar: b.avatar, score: b.score, correct: b.correct, accuracy: b.accuracy, maxStreak: b.maxStreak }));
     $('sr-podium').hidden = false;

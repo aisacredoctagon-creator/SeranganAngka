@@ -27,6 +27,7 @@ Aturan mode kelas:
 - Soal dibuat dari *seed* yang sama di browser dan server (`js/sequence.js`), jadi semua siswa mendapat soal identik. Tahap kesulitan mengikuti nomor soal, bukan skor.
 - Tidak ada nyawa dan tidak ada jeda: durasi ditentukan guru (1 / 2 / 3 / 5 menit). `Esc`/`P` hanya membuka menu ruangan; permainan tetap berjalan.
 - **Server yang menilai.** Browser hanya melaporkan `{no, lane, kind}` untuk tiap soal; server memeriksa nomor soal berikutnya, memeriksa jalur yang benar, lalu menghitung skor (`js/score.js` dipakai bersama). Pemeringkatan: skor → jawaban benar → paling sedikit terlewat; skor sama berbagi peringkat.
+- Tombol **Akhiri**, **Keluar** dan **Tutup Ruangan** (guru) serta **Keluar** (siswa) langsung bekerja, tanpa pop-up konfirmasi. Satu-satunya pop-up guru adalah form *Atur Permainan*.
 - Ruangan terkunci begitu permainan dimulai (siswa baru ditolak). Maksimal 200 siswa. Nama panggilan disaring (kata kasar dan nama kembar ditolak).
 - Sambung ulang: siswa yang refresh atau kehilangan sinyal kembali ke posisinya (token di `sessionStorage`); jawaban yang belum terkirim ditahan lalu dikirim ulang. Guru yang refresh kembali ke ruangannya (token di `localStorage`). Lobi menghapus siswa yang terputus lama; permainan berakhir sendiri bila semua siswa keluar.
 - Ruangan hanya ada di memori server; restart server menutup semua ruangan.

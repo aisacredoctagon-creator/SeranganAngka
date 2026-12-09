@@ -142,7 +142,7 @@
   --z-confetti: 15;
   --z-overlay: 20;                     /* pause / countdown */
   --z-overlay-menu: 22;                /* room menu */
-  --z-overlay-modal: 24;               /* confirm + info dialogs */
+  --z-overlay-modal: 24;               /* info + settings dialogs */
   --z-countdown: 26;                   /* the 3-2-1, above every dialog */
   --z-popover: 30;                    /* sound panel */
   --z-notify: 60;                      /* connection chip + toasts */
@@ -218,20 +218,25 @@
   --rt-col-score: clamp(88px, 13.5dvh, 140px);
   --rt-badge: clamp(28px, 3.2dvh, 35px);              /* rank circle */
   --rt-fs: clamp(15px, 2.35dvh, 19px);
+  /* podium (shared by teacher + student). Blocks stand on one floor: 1st tallest, 2nd 78%, 3rd 62%; cqi = the width of one slot. */
   --hpod-gap: var(--space-2);                         /* between podium blocks */
-  --hpod-h1: clamp(136px, min(24dvh, 150cqi), 240px); /* block of the 1st place; cqi = slot width; 2nd = 85%, 3rd = 80% */
-  --hpod-h2: calc(var(--hpod-h1) * 0.85);
-  --hpod-h3: calc(var(--hpod-h1) * 0.8);
-  --hpod-crown-room: 16px;                            /* above every avatar, so the three line up (the crown of a winner sits there) */
-  --hpod-who-gap: clamp(4px, 3cqi, 8px);              /* avatar -> block */
-  --hpod-rise: 400ms;
-  --hpod-step: 150ms;                                 /* the blocks rise 3rd, 2nd, 1st */
+  --hpod-h1: clamp(168px, min(32dvh, 140cqi), 380px); /* block of the 1st place (3rd place still holds the rank number + score chip) */
+  --hpod-h2: calc(var(--hpod-h1) * 0.78);
+  --hpod-h3: calc(var(--hpod-h1) * 0.62);
+  --hpod-crown-room: 56px;                            /* head room above the podium for the crown of a winner */
+  --hpod-crown-w: clamp(40px, 38cqi, 88px);           /* the crown, scaled with its slot */
+  --hpod-who-gap: clamp(4px, 3cqi, 8px);              /* avatar -> name -> block */
+  --hpod-stripe: color-mix(in srgb, var(--c-on-accent) 22%, transparent);   /* diagonal pattern + top gloss on a block */
+  --hpod-rise: 400ms;                                 /* the blocks rise 3rd, 2nd, 1st ... */
+  --hpod-step: 150ms;
+  --hpod-pop: 380ms;                                  /* ... then the avatars pop, then the crown drops in */
 
   /* student waiting room + student result (classroom contract, BeratMana): one centred column, two columns from 768px */
   --wait-max-w: 880px;                                /* content width of the waiting room */
   --wait-panel-w: 440px;                              /* right column = picker panel = status row */
   --wait-col-gap: var(--space-8);
-  --wait-gap: clamp(12px, 2.4dvh, 24px);              /* phone: between chip / character / greeting / panel / status */
+  --wait-gap: clamp(12px, 2.4dvh, 24px);              /* phone: between character / greeting / panel / status */
+  --wait-top-pad-b: var(--space-2);                   /* header row (back | room chip | spacer) -> content */
   --wait-hero-min: 112px;
   --wait-hero-max: 320px;
   --wait-hero-fill: clamp(var(--wait-hero-min), min(100cqi, 100cqh), var(--wait-hero-max));   /* the shorter side of the room left (cq units resolve on .wait-stage-box) */
@@ -242,11 +247,13 @@
   --sres-bar-bg: var(--c-bg);                         /* solid, same as the screen */
   --sres-bar-line: var(--c-line-2);
   --sres-bar-pad-y: var(--space-3);
+  --hud-time-fs: clamp(18px, 1.2vw + 10px, 26px);      /* in-game time under the score */
   --sres-btn-max-w: 420px;
 }
 @media (max-height: 820px) { :root { --lobby-pad: 20px; --lobby-section-pad: var(--space-4); --lobby-gap: var(--space-3); } }   /* laptop heights: the lobby must fit without scrolling */
 @media (max-width: 859px) { :root { --lobby-pad: var(--space-4); --lobby-section-pad: var(--space-4); --lobby-gap: var(--space-3); } }
 @media (max-width: 639px) { :root { --corner-size: 48px; --corner-gap: var(--space-2); } }
+@media (max-height: 520px) { :root { --hpod-h1: clamp(120px, 34dvh, 160px); --hpod-crown-room: 44px; --wait-gap: var(--space-2); --wait-panel-w: 400px; --wait-col-gap: var(--space-5); } }   /* landscape phone: a shorter podium, a tighter waiting room (two columns from 640px wide) */
 @media (max-height: 520px) { :root { --corner-size: 44px; --corner-inset: var(--space-2); } }   /* the ::after hit area keeps the touch target at 52px */
 
 /* ============================== 2. BASE ============================== */

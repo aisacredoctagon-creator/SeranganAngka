@@ -108,11 +108,6 @@
     if (toMenu !== false) show('home');
   }
 
-  async function exitRoom() {
-    const ok = await UI.confirm({ title: 'Keluar dari ruangan?', text: 'Ruangan akan ditutup dan semua siswa dikeluarkan. Skor yang belum diunduh akan hilang.', ok: 'Tutup Ruangan', cancel: 'Tetap di sini', danger: true });
-    if (!ok) return;
-    await closeRoom();
-  }
   async function closeRoom() {
     try { if (conn) await conn.request('host:close'); } catch (e) { /* the room expires by itself */ }
     Net.session.setHost(null);
@@ -152,7 +147,6 @@
     else if (status === 'countdown') { setView('lobby'); }
     else if (status === 'playing') { setView('live'); if (from === 'countdown') UI.countdown.go(); }
     else if (status === 'ended') { UI.countdown.hide(); setView('result'); }
-    if (status === 'playing') $('live-summary').textContent = st.settings ? R.settingsSummary(st.settings) : '';
   }
 
   function onTick() {
@@ -301,11 +295,11 @@
   const toRow = (p) => ({ key: p.id, rank: p.rank, name: p.name, avatar: p.avatar, score: p.score, correct: p.correct, accuracy: p.accuracy, maxStreak: p.maxStreak, online: p.online && !p.left });
   function paintLive() {
     const rows = st.players.map(toRow);
+    $('live-empty').hidden = rows.length > 0;
     UI.renderRankList($('live-board'), rows, { bars: true });
   }
-  async function endGame() {
-    const ok = await UI.confirm({ title: 'Akhiri permainan?', text: 'Permainan berhenti sekarang untuk semua siswa. Skor saat ini jadi hasil akhir.', ok: 'Akhiri', cancel: 'Lanjutkan', danger: true });
-    if (!ok || !conn) return;
+  async function endGame() {                                         // no "are you sure": the score so far simply becomes the result
+    if (!conn) return;
     try { await conn.request('host:end'); } catch (e) { UI.toast(e.message, 'bad'); }
   }
 
@@ -342,21 +336,17 @@
     b.disabled = true;
     try { await conn.request('host:again'); } catch (e) { UI.toast(e.message, 'bad'); } finally { b.disabled = false; }
   }
-  async function closeFromResult() {
-    const ok = await UI.confirm({ title: 'Tutup ruangan?', text: 'Siswa dikembalikan ke menu dan kode ini tidak bisa dipakai lagi.', ok: 'Tutup Ruangan', cancel: 'Batal', danger: true });
-    if (ok) closeRoom();
-  }
 
   // ---- buttons ---------------------------------------------------------------------------------------------------------------
   document.querySelectorAll('[data-act="host"]').forEach((b) => b.addEventListener('click', openRoom));
-  $('host-exit').addEventListener('click', exitRoom);
+  $('host-exit').addEventListener('click', closeRoom);
   $('host-settings-btn').addEventListener('click', openSettings);
   $('host-settings-edit').addEventListener('click', openSettings);
   $('host-start').addEventListener('click', startGame);
   $('live-end').addEventListener('click', endGame);
   $('hr-csv').addEventListener('click', downloadCsv);
   $('hr-again').addEventListener('click', playAgain);
-  $('hr-close').addEventListener('click', closeFromResult);
+  $('hr-close').addEventListener('click', closeRoom);
   const copyBtn = $('host-copy'), copyTxt = $('host-copy-text'), copyIco = $('host-copy-ico'), copyStatus = $('host-copy-status');
   function resetCopy() {
     copyBtn.classList.remove('done');

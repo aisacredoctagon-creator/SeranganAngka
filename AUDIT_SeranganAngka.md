@@ -91,7 +91,7 @@ PK (`DESIGN.md §11`): menu hanya judul + "Buat Ruangan" + "Ikut Ruangan"; siswa
 | Siswa join saat game berjalan | `locked` | `terkunci` | `locked` | OK |
 | Lobi kosong | kotak kosong + petunjuk | kotak putus-putus | teks kosong (`index.html:247`) | OK |
 | Memuat/loading | tombol nonaktif "Membuat ruangan…" (`§4.21`) | — | "Memasuki…" untuk gabung; **tombol Buat Ruangan hanya `disabled` tanpa label** (`host.js:33-35`) | P2 |
-| Konfirmasi Keluar/Tutup/Akhiri | dialog dengan fokus awal di Batal | konfirmasi | `UI.confirm` (`host.js:95,269,309`, `student.js:129`) | OK |
+| Konfirmasi Keluar/Tutup/Akhiri | (dihapus pada revisi layar kelas: tombol langsung bekerja, `UI.confirm` tidak ada lagi) | konfirmasi | `UI.confirm` (`host.js:95,269,309`, `student.js:129`) | OK |
 | Pengaturan permainan | modal (bottom-sheet di HP) | pop-up | modal `host.js:211` | OK |
 | Countdown | overlay di atas modal, `inert` pada sisanya (`§4.24`) | — | `#countdown` memakai `.overlay` z-index 20, **di bawah** `#overlay-room-menu` (22) dan `#overlay-room` (24) (`css/room.css:395-396`); tidak ada `inert` | P2 |
 

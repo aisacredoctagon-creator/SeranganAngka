@@ -98,7 +98,6 @@
       b.className = `m-btn ${a.kind || 'outline'}`;
       b.innerHTML = (a.icon ? NA.icon(a.icon, 22) : '') + `<span>${esc(a.label)}</span>`;
       b.addEventListener('click', () => { const r = a.onClick ? a.onClick(api) : undefined; if (r !== false) api.close(a.value); });
-      if (a.autofocus) b.dataset.autofocus = '1';
       bar.appendChild(b);
     });
     if (!bar.children.length) bar.remove();
@@ -106,23 +105,12 @@
     document.addEventListener('keydown', onKey, true);
     overlay.classList.add('open');
     current = api;
-    const target = box.querySelector('[data-autofocus]') || box.querySelector('.m-btn.primary, .m-btn.danger') || box.querySelector(FOCUSABLE);
+    const target = box.querySelector('.m-btn.primary, .m-btn.danger') || box.querySelector(FOCUSABLE);
     if (target) setTimeout(() => target.focus({ preventScroll: true }), 30);
     return api;
   };
   UI.closeModal = () => { if (current) current.close(undefined, true); };
   UI.hasModal = () => !!current;
-
-  /* a yes/no question: resolves true when the main button is pressed */
-  UI.confirm = function (o) {
-    return UI.modal({
-      title: o.title, className: 'confirm', body: (el) => { el.innerHTML = `<p class="rm-modal-text">${esc(o.text || '')}</p>`; },
-      actions: [
-        { label: o.ok || 'Ya', kind: o.danger ? 'danger' : 'primary', value: true },
-        { label: o.cancel || 'Batal', kind: 'outline', value: false, autofocus: !!o.danger },
-      ],
-    }).closed.then((v) => v === true);
-  };
 
   // ---- how to play (student) ---------------------------------------------------------------------------------------
   UI.howTo = function () {
@@ -262,9 +250,23 @@
     }
   };
 
-  // ---- the teacher's final screen: podium + the full list (BeratMana structure, Serangan Angka look) -----------------------
+  // ---- the final screen: podium (teacher AND student share it) + the full list ---------------------------------------------
+  /*  The first-place crown: our own SVG (no emoji, no icon font). Colours come from the game tokens through CSS classes
+   *  (.crown-*), so it follows the theme; the sparkles twinkle by CSS and stand still under prefers-reduced-motion.        */
+  const star = (x, y, r) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`;
+  const CROWN_SVG = '<svg viewBox="-6 -8 84 70" focusable="false" aria-hidden="true">' +
+    '<path class="crown-body" d="M10 46 6 18 22 31 36 10 50 31 66 18 62 46Z"/>' +
+    '<path class="crown-shine" d="M15 41 12.5 27"/>' +
+    '<rect class="crown-band" x="9" y="43" width="54" height="11" rx="3.5"/>' +
+    '<circle class="crown-dot" cx="21" cy="48.5" r="2.2"/><circle class="crown-dot" cx="36" cy="48.5" r="2.2"/><circle class="crown-dot" cx="51" cy="48.5" r="2.2"/>' +
+    '<circle class="crown-gem" cx="36" cy="31" r="5.5"/>' +
+    '<circle class="crown-tip" cx="6" cy="16" r="4"/><circle class="crown-tip" cx="36" cy="8" r="4.5"/><circle class="crown-tip" cx="66" cy="16" r="4"/>' +
+    `<path class="crown-spark" style="--k:0" d="${star(70, 2, 7)}"/><path class="crown-spark" style="--k:1" d="${star(2, 6, 5)}"/><path class="crown-spark" style="--k:2" d="${star(71, 34, 4)}"/>` +
+    '</svg>';
+
   /*  Podium: three fixed slots, left to right 2nd | 1st | 3rd (R.podiumSlots). Built once; render() only touches what changed.
-   *  A missing player leaves a dashed ghost block, so the layout never shifts. Heights follow the tier (a tie shares it). */
+   *  Per slot: avatar (+ crown for 1st) and name above, the block below holds the rank number and the score.
+   *  A missing player leaves a dashed ghost block, so the layout never shifts. Heights follow the tier (a tie shares it).    */
   UI.createHostPodium = function (ol) {
     const slots = R.PODIUM_ORDER.map((index) => {
       const li = document.createElement('li');
@@ -272,11 +274,11 @@
       li.dataset.place = String(index + 1);
       li.dataset.empty = 'true';
       li.setAttribute('aria-hidden', 'true');
-      li.innerHTML = '<span class="hpod-who"><span class="hpod-av"></span><span class="hpod-crown" aria-hidden="true"></span></span>' +
-        '<span class="hpod-block"><b class="hpod-num" aria-hidden="true"></b><span class="hpod-name"></span><span class="hpod-score"></span><span class="hpod-you" aria-hidden="true">kamu</span></span>';
+      li.innerHTML = '<span class="hpod-who"><span class="hpod-av"><span class="hpod-crown" aria-hidden="true"></span></span><span class="hpod-name"></span></span>' +
+        '<span class="hpod-block"><span class="hpod-you" aria-hidden="true">kamu</span><b class="hpod-num" aria-hidden="true"></b><span class="hpod-score"></span></span>';
       const av = NA.avatar(null, 'lg');
-      li.querySelector('.hpod-av').appendChild(av);
-      li.querySelector('.hpod-crown').innerHTML = NA.icon('crown', 32);
+      li.querySelector('.hpod-av').prepend(av);
+      li.querySelector('.hpod-crown').innerHTML = CROWN_SVG;
       ol.appendChild(li);
       return { li, av, num: li.querySelector('.hpod-num'), name: li.querySelector('.hpod-name'), score: li.querySelector('.hpod-score') };
     });
@@ -295,6 +297,7 @@
             o.li.removeAttribute('aria-label');
             o.li.setAttribute('aria-hidden', 'true');
             o.name.textContent = o.score.textContent = o.num.textContent = '';
+            o.name.removeAttribute('title');
             return;
           }
           o.li.removeAttribute('aria-hidden');
@@ -304,6 +307,7 @@
           o.li.dataset.tier = String(s.tier);
           NA.setAvatar(o.av, r.avatar || { animal: 'cat', accessory: 'none' });
           o.name.textContent = r.name;
+          o.name.title = r.name;                                        // 15-letter names are cut with an ellipsis: the full name is in the tooltip
           o.score.textContent = UI.fmtNum(r.score);
           o.num.textContent = String(r.rank);
         });

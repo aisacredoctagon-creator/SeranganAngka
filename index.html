@@ -105,12 +105,12 @@
         </div>
         <div class="hud-score">
           <div id="score" class="score" aria-label="Skor">0</div>
+          <div class="hud-time" aria-label="Sisa waktu"><b id="rh-time">0:00</b></div>
         </div>
         <div class="hud-right">
           <button id="btn-pause" type="button" class="pause-btn" aria-label="Jeda"><span class="pause-ico" data-icon="pause" data-size="20"></span></button>
           <div id="lives" class="lives" aria-label="Nyawa"></div>
           <div id="room-hud" class="room-hud" hidden>
-            <span class="rh-pill rh-time" aria-label="Sisa waktu"><span data-icon="clock" data-size="18"></span><b id="rh-time">0:00</b></span>
             <span class="rh-pill rh-rank" aria-label="Peringkat"><span class="rh-hash">#</span><b id="rh-rank">-</b><span class="rh-of">/<span id="rh-count">-</span></span></span>
           </div>
         </div>
@@ -201,22 +201,21 @@
   <!-- ============ ROOM: WAITING ROOM (student) ============ -->
   <section id="screen-wait" class="screen" aria-label="Ruang tunggu">
     <div class="wrap rm">
-      <header class="rm-top">
+      <header class="rm-top wait-top">
         <button id="wait-leave" type="button" class="icon-back" aria-label="Keluar" title="Keluar"><span data-icon="arrow-left" data-size="24"></span></button>
-        <button id="wait-help" type="button" class="icon-back" aria-label="Cara Main"><span data-icon="help" data-size="24"></span></button>
+        <p class="room-chip">Ruangan <b id="wait-code">------</b></p>
+        <span class="wait-top-gap" aria-hidden="true"></span>
       </header>
       <div class="rm-scroll">
         <div class="wait">
           <section class="wait-side" aria-label="Karaktermu">
-            <p class="room-chip">Ruangan <b id="wait-code">------</b></p>
             <div class="wait-body">
               <div class="wait-stage-box"><div class="wait-stage"><div id="wait-avatar" class="wait-avatar"></div></div></div>
               <h2 id="wait-name" class="wait-name">Halo!</h2>
             </div>
           </section>
           <div class="wait-main">
-            <section class="rm-card pick" aria-label="Pilih karakter">
-              <h3 class="pick-title">Pilih Karakter</h3>
+            <section class="pick" aria-label="Pilih karakter">
               <div class="pick-tabs" role="tablist" aria-label="Bagian karakter">
                 <button type="button" role="tab" id="tab-animal" class="pick-tab" data-tab="animal" aria-selected="true" aria-controls="pick-grid">Hewan</button>
                 <button type="button" role="tab" id="tab-accessory" class="pick-tab" data-tab="accessory" aria-selected="false" aria-controls="pick-grid">Aksesori</button>
@@ -295,12 +294,12 @@
         <div id="host-live" class="host-view" hidden>
           <div class="live-bar">
             <div class="live-timer"><span data-icon="clock" data-size="26"></span><b id="live-time">0:00</b></div>
-            <div class="live-info"><span id="live-summary" class="info-pill">-</span></div>
             <button id="live-end" type="button" class="rm-btn danger"><span data-icon="x" data-size="20"></span><span>Akhiri</span></button>
           </div>
           <div class="rank-list-wrap">
             <div class="rank-head" aria-hidden="true"><span>#</span><span>Siswa</span><span class="c-correct">Benar</span><span class="c-acc">Akurasi</span><span class="c-score">Skor</span></div>
             <ol id="live-board" class="rank-list"></ol>
+            <p id="live-empty" class="live-empty" hidden>Belum ada siswa di ruangan.</p>
           </div>
         </div>
 
@@ -315,7 +314,7 @@
           </div>
           <div class="hres-actions">
             <button id="hr-close" type="button" class="act-btn outline">Tutup Ruangan</button>
-            <button id="hr-again" type="button" class="act-btn primary"><span class="a-ico" data-icon="refresh" data-size="22"></span><span class="a-txt">Main Lagi</span></button>
+            <button id="hr-again" type="button" class="act-btn primary"><span class="a-txt">Main Lagi</span></button>
           </div>
           <section class="rtab" aria-label="Daftar semua peserta">
             <div id="hr-scroll" class="rtab-scroll" tabindex="0">
