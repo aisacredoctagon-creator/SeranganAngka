@@ -60,22 +60,61 @@
   const closeOverlays = () => ['overlay-pause', 'overlay-room-menu', 'overlay-room', 'countdown'].forEach((id) => $(id).classList.remove('open'));
   const go = (name) => () => { stopGame(); NA.UI.show(name); };
 
+  // ---- fake room data (no server needed) ---------------------------------------------------------------------------------
+  const NAMES = ['Budi', 'Siti', 'Andi Pratama Putra', 'Dewi', 'Rizky', 'Ayu', 'Fajar', 'Lestari', 'Bagus', 'Nina', 'Yoga', 'Tiara', 'Eko', 'Wulan'];
+  const people = () => NAMES.map((name, i) => ({ id: i + 1, name, online: i !== 3 }));
+  const rows = () => NAMES.map((name, i) => ({ key: i + 1, rank: i + 1, name, avatar: null, score: 3000 - i * 170, correct: 20 - i, accuracy: 0.9 - i * 0.04, maxStreak: 9 - (i % 5), online: i !== 3, me: i === 2 }));
+  const hostView = (v) => { stopGame(); NA.UI.show('host'); ['lobby', 'live', 'result'].forEach((k) => { $('host-' + k).hidden = k !== v; }); $('screen-host').dataset.view = v; };
+  const hostLobby = (n) => {
+    hostView('lobby');
+    const P = people().slice(0, n), g = $('host-players');
+    $('host-code').textContent = 'MWQXFF'; $('host-count').textContent = P.length; $('host-empty').hidden = P.length > 0;
+    $('host-settings-text').textContent = 'Penjumlahan • 60 BPM • 2 menit';
+    const h = $('host-start-hint'); h.hidden = !P.length; h.textContent = P.length + ' siswa siap. Setelah mulai, siswa baru tidak bisa masuk.';
+    g.innerHTML = '';
+    P.forEach((p) => { const c = document.createElement('div'); c.className = 'chip' + (p.online ? '' : ' offline'); c.innerHTML = '<span class="chip-av"></span><span class="chip-name"></span>'; c.firstChild.appendChild(NA.avatar(null, 'md')); c.querySelector('.chip-name').textContent = p.name; g.appendChild(c); });
+    $('host-start').disabled = !P.length;
+  };
+  const hostLive = () => { hostView('live'); $('live-summary').textContent = 'Penjumlahan • 60 BPM • 2 menit'; $('live-time').textContent = '1:23'; NA.RoomUI.renderRankList($('live-board'), rows(), { bars: true, still: true }); };
+  const hostResult = () => { hostView('result'); $('hr-sub').textContent = 'Penjumlahan • 60 BPM'; NA.RoomUI.podium($('hr-podium'), rows()); NA.RoomUI.renderRankList($('hr-list'), rows(), { still: true }); };
+  const studentResult = () => { stopGame(); NA.UI.show('sresult'); NA.RoomUI.podium($('sr-podium'), rows()); NA.RoomUI.renderRankList($('sr-list'), rows(), { still: true }); $('sr-name').textContent = 'Budi'; $('sr-rank-num').textContent = '3'; $('sr-rank-of').textContent = '14'; };
+  const studentWait = (alone) => { stopGame(); NA.UI.show('wait'); $('wait-name').textContent = 'Halo, Budi!'; const f = $('wait-friends'); f.hidden = false; f.innerHTML = alone ? '<span class="friends-text">Kamu yang pertama masuk!</span>' : '<span class="friends-text">Ada 13 teman di sini</span>'; };
+  const roomGame = () => {                                // the student's game inside a room (HUD with time + rank)
+    stopGame(); closeOverlays();
+    $('screen-game').classList.add('room'); $('room-hud').hidden = false; NA.UI.show('game');
+    $('rh-time').textContent = '1:23'; $('rh-rank').textContent = '3'; $('rh-count').textContent = '14';
+    G.startRoom({ levelIdx: 0, diffIdx: 0, seq: new NA.Sequence({ seed: 1234, levelIdx: 0 }), stats: null, startIndex: 0, onJudge: () => {} });
+  };
+  const joinError = (key) => { stopGame(); NA.UI.show('join'); const e = $('join-error'); e.hidden = false; e.textContent = NA.Room.ERROR_TEXT[key] || key; };
+
   const SCREENS = [
     ['S1', 'Pilih (awal)', go('home')],
     ['S2', 'Menu solo', go('menu')],
-    ['S3', 'Main (game)', () => { stopGame(); NA.UI.show('menu'); $('btn-play').click(); }],
+    ['S3', 'Main solo (game)', () => { stopGame(); $('screen-game').classList.remove('room'); $('room-hud').hidden = true; NA.UI.show('menu'); $('btn-play').click(); }],
+    ['S3.r', 'Main di ruangan (siswa)', roomGame],
     ['S4', 'Hasil', () => { stopGame(); NA.UI.previewResults(sampleResults()); }],
     ['S5', 'Hasil: nyawa habis', () => { stopGame(); NA.UI.previewResults({ ...sampleResults(), gameOver: true, stars: 0, score: 640, accuracy: 0.4, maxStreak: 2, miss: 6 }); }],
     ['S6', 'Gabung (siswa)', go('join')],
-    ['S7', 'Tunggu (siswa)', go('wait')],
-    ['S8', 'Hasil siswa', go('sresult')],
-    ['S9', 'Guru (buat ruangan)', () => { stopGame(); NA.UI.show('home'); document.querySelector('[data-act="host"]').click(); }],
+    ['S6.e', 'Gabung: kode salah', () => joinError('not-found')],
+    ['S7', 'Tunggu (siswa)', () => studentWait(true)],
+    ['S7.2', 'Tunggu: ada teman', () => studentWait(false)],
+    ['S8', 'Hasil siswa', studentResult],
+    ['S9', 'Guru: buat ruangan (asli)', () => { stopGame(); NA.UI.show('home'); document.querySelector('[data-act="host"]').click(); }],
+    ['S9.1', 'Guru: lobi + siswa', () => hostLobby(14)],
+    ['S9.0', 'Guru: lobi kosong', () => hostLobby(0)],
+    ['S9.2', 'Guru: papan langsung', hostLive],
+    ['S9.3', 'Guru: hasil', hostResult],
   ];
   const OVERLAYS = [
     ['O1', 'Jeda', () => $('overlay-pause').classList.toggle('open')],
     ['O2', 'Hitung mundur', () => { const c = $('countdown'); c.classList.toggle('open'); $('countdown-num').textContent = '3'; }],
     ['O3', 'Menu ruangan', () => $('overlay-room-menu').classList.toggle('open')],
-    ['O0', 'Tutup overlay', closeOverlays],
+    ['O4', 'Dialog (contoh)', () => NA.RoomUI.modal({ title: 'Contoh Dialog', body: (el) => { el.innerHTML = '<p class="rm-modal-text">Isi dialog contoh.</p>'; }, actions: [{ label: 'Oke', kind: 'primary' }, { label: 'Batal', kind: 'outline' }] })],
+    ['O5', 'Cara main', () => NA.RoomUI.howTo()],
+    ['O6', 'Toast', () => NA.RoomUI.toast('Pesan contoh', 'bad')],
+    ['O7', 'Banner koneksi putus', () => { const b = $('rm-conn'); b.className = 'rm-conn'; b.innerHTML = NA.icon('wifi-off', 18) + '<span>Koneksi terputus. Menyambung kembali…</span>'; b.hidden = !b.hidden; }],
+    ['O8', 'Banner error', () => { const b = $('error-banner'); b.hidden = !b.hidden; b.textContent = 'Terjadi kesalahan: contoh  (tekan F12 untuk detail)'; }],
+    ['O0', 'Tutup overlay', () => { closeOverlays(); try { NA.RoomUI.closeModal(); } catch (e) { /* none open */ } $('rm-conn').hidden = true; $('error-banner').hidden = true; }],
   ];
 
   // ---- panel -----------------------------------------------------------------------------------------------------------

@@ -50,7 +50,7 @@ node server/bots.js --help
 - `npm run lint:tokens` memeriksa CSS: z-index mentah, font di bawah 12px, warna hex di luar `:root`, dan breakpoint yang selisih 1px. Skala spasi, font, z-index, dan breakpoint tertulis di bagian TOKENS `css/style.css`.
 
 ### Panel debug
-Buka `http://localhost:8123/?debug` untuk panel kecil (tombol `` ` `` untuk menyembunyikan): lompat ke layar mana pun, buka overlay, dan tambahkan siswa tiruan (bot) ke ruangan yang sedang terbuka. Tanpa `?debug` panel tidak aktif.
+Buka `http://localhost:8123/?debug` untuk panel kecil (tombol `` ` `` untuk menyembunyikan): lompat ke layar mana pun (termasuk tampilan guru: lobi, papan langsung, hasil; dan game di ruangan) dengan data contoh tanpa server, buka overlay/dialog/banner, dan tambahkan siswa tiruan (bot) ke ruangan yang sedang terbuka. Tanpa `?debug` panel tidak aktif.
 
 ## Struktur folder
 ```
