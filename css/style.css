@@ -169,7 +169,38 @@
   --col-game: 1280px;
   --col-result: 1024px;
   --tap-min: 48px;                     /* minimum touch target (same as BeratMana / Pacuan-Kuda); smaller visuals extend it with an invisible ::after */
+  /* corner buttons (audio, back, exit) and the pills beside them: one size, radius, icon, shadow and edge inset on every screen */
+  --corner-size: 56px;
+  --corner-icon: 24px;
+  --corner-inset: var(--space-4);      /* distance from the screen edge (top and sides) */
+  --corner-gap: var(--space-3);        /* gap between a corner button and the panel next to it, on both sides of the screen */
+  --corner-shadow: var(--sh-4);
+
+  /* teacher lobby: one panel (header + two columns), buttons in a rail beside it. Structure and proportions measured from BeratMana
+     (1160px panel, 64px header, 2fr : 3fr columns); values re-expressed on this game's scale. See css/room.css, section 6. */
+  --lobby-max-w: var(--col-menu);
+  --lobby-pad: var(--space-5);                      /* side padding inside the panel */
+  --lobby-section-pad: 20px;                        /* top / bottom padding of each section */
+  --lobby-gap: var(--space-4);                      /* gap between the stacked parts of a column */
+  --lobby-head-h: 64px;                             /* header height (logo row); phone header too: it holds a 48px corner button */
+  --lobby-exit-size: calc(var(--lobby-head-h) + var(--bw) + var(--bw-s));   /* desktop rail buttons: from the panel's top edge to the header rule */
+  --lobby-exit-glyph: 28px;                         /* the arrow, about 40% of the button */
+  --lobby-exit-gap: var(--space-4);                 /* rail <-> panel */
+  --lobby-rail-gap: var(--space-3);                 /* between the rail buttons */
+  --lobby-qr-min: 160px;                            /* still scans */
+  --lobby-qr-max: 320px;
+  --lobby-qr-phone: clamp(132px, min(48vw, calc(100dvh - 500px)), 240px);
+  --lobby-tile-min: 112px;                          /* one student tile */
+  --lobby-empty-icon: 72px;
+  --lobby-logo-size: 28px;
+  --lobby-or-w: 240px;
+  --btn-compact-h: 40px;                            /* "Atur", pencil: drawn at 40px, the ::after hit area makes it 48px */
+  --lobby-line: var(--bw-s) solid var(--c-line-2);  /* the thin rules between header / columns / footer */
 }
+@media (max-height: 820px) { :root { --lobby-pad: 20px; --lobby-section-pad: var(--space-4); --lobby-gap: var(--space-3); } }   /* laptop heights: the lobby must fit without scrolling */
+@media (max-width: 859px) { :root { --lobby-pad: var(--space-4); --lobby-section-pad: var(--space-4); --lobby-gap: var(--space-3); } }
+@media (max-width: 639px) { :root { --corner-size: 48px; --corner-gap: var(--space-2); } }
+@media (max-height: 520px) { :root { --corner-size: 44px; --corner-inset: var(--space-2); } }   /* the ::after hit area keeps the touch target at 52px */
 
 /* ============================== 2. BASE ============================== */
 html { font-size: clamp(14px, .5vw + 11.5px, 19px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -240,21 +271,24 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--c-purple); 
 .menu::-webkit-scrollbar { display: none; }
 
 /* top bar: full-width strip with a faint bottom rule; content max 1280 */
-.m-topbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: max(var(--sat), 10px) max(32px, calc((100% - var(--col-bar)) / 2)) 12px; border-bottom: var(--bw) solid var(--c-ink-faint); background: var(--c-bg); }
-.hs-pill { display: inline-flex; align-items: center; gap: var(--space-2); padding: 9px 11px 9px 17px; background: var(--c-surface); border: var(--bw) solid var(--c-ink); border-radius: var(--r-lg); box-shadow: var(--sh-5); }
+.m-topbar { flex: none; display: flex; align-items: center; gap: var(--corner-gap); padding: max(var(--sat), var(--corner-inset)) max(var(--space-6), calc((100% - var(--col-bar)) / 2)) var(--space-3); border-bottom: var(--bw) solid var(--c-ink-faint); background: var(--c-bg); }
+.m-topbar .m-tools { margin-left: auto; }                                    /* back + record pill hug the left edge, motion + audio the right: the same gap on both sides */
+.hs-pill { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--corner-size); padding: 0 var(--space-2) 0 var(--space-4); background: var(--c-surface); border: var(--bw) solid var(--c-ink); border-radius: var(--r-lg); box-shadow: var(--sh-5); }
 .hs-ico { display: none; color: var(--c-ink); }
 .hs-label { font: 900 var(--fs-md)/20px var(--f-num); letter-spacing: .35px; text-transform: uppercase; color: var(--c-ink); }
 .hs-value { padding: 6px 14px; background: var(--c-yellow); border: var(--bw-s) solid var(--c-ink); border-radius: var(--r-md); box-shadow: var(--sh-2); font: 900 var(--fs-lg)/24px var(--f-num); color: var(--c-ink); font-variant-numeric: tabular-nums; }
-.m-tools { display: flex; align-items: center; gap: var(--space-4); }
-.motion { display: flex; align-items: center; gap: var(--space-1); min-height: 54px; padding: 0 10px; background: var(--c-surface); border: var(--bw) solid var(--c-ink); border-radius: var(--r-lg); box-shadow: var(--sh-5); }
+.m-tools { display: flex; align-items: center; gap: var(--corner-gap); }
+.motion { display: flex; align-items: center; gap: var(--space-1); height: var(--corner-size); padding: 0 10px; background: var(--c-surface); border: var(--bw) solid var(--c-ink); border-radius: var(--r-lg); box-shadow: var(--sh-5); }
 .motion-label { padding-right: 6px; font: 900 var(--fs-xs)/16px var(--f-num); letter-spacing: .6px; text-transform: uppercase; color: var(--c-ink); }
-.mode-btn, .snd-btn, .diff-btn { transition: transform .18s cubic-bezier(.3, 1.7, .5, 1), box-shadow .18s, background-color .15s, color .15s; }
+.mode-btn, .diff-btn { transition: transform .18s cubic-bezier(.3, 1.7, .5, 1), box-shadow .18s, background-color .15s, color .15s; }
 .mode-btn { position: relative; min-height: 40px; padding: var(--space-2) 14px; border: var(--bw-s) solid transparent; border-radius: var(--r-md); font: 400 var(--fs-md)/20px var(--f-display); color: var(--c-ink); white-space: nowrap; }
 .mode-btn::after { content: ''; position: absolute; inset: -6px 0; }                     /* 40 + 12 = 52px tall hit area */
 .mode-btn[aria-pressed="true"] { background: var(--c-coral); border-color: var(--c-ink); box-shadow: var(--sh-2); color: var(--c-on-accent); }
-.snd-btn { position: relative; display: grid; place-items: center; width: 56px; min-height: 54px; padding: 3px; background: var(--c-surface); border: var(--bw) solid var(--c-ink); border-radius: var(--radius-button); box-shadow: var(--sh-5); color: var(--c-ink); }
-.snd-btn:active { transform: translateY(3px); box-shadow: var(--sh-2); }
-.snd-btn::after { content: ''; position: absolute; inset: -4px; }                 /* hit area >= 48px even when the button is drawn smaller */
+/* ---- corner buttons: audio (.snd-btn) and back / exit (.icon-back) share this ONE rule; sizes come from the --corner-* tokens ---- */
+.snd-btn, .icon-back { position: relative; flex: none; display: grid; place-items: center; width: var(--corner-size); height: var(--corner-size); padding: 0; background: var(--c-surface); border: var(--bw) solid var(--c-ink); border-radius: var(--radius-button); box-shadow: var(--corner-shadow); color: var(--c-ink); transition: transform .18s cubic-bezier(.3, 1.7, .5, 1), box-shadow .18s, background-color .15s; }
+.snd-btn::after, .icon-back::after { content: ''; position: absolute; inset: -4px; }       /* hit area >= 48px even when the button is drawn at 44px */
+.snd-btn .ic, .icon-back .ic { width: var(--corner-icon); height: var(--corner-icon); }
+.snd-btn:active, .icon-back:active { transform: translateY(3px); box-shadow: var(--sh-2); }
 .snd-ico { display: grid; }
 
 /* ---- hover animations: Gerakan + Suara (top right), the difficulty switch, and the big Main! button ---- */
@@ -266,7 +300,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--c-purple); 
   .mode-btn:not([aria-pressed="true"]):hover, .mode-btn:not([aria-pressed="true"]):focus-visible { background: var(--c-yellow-soft); border-color: var(--c-ink); box-shadow: var(--sh-2); transform: translateY(-3px) scale(1.06); }
   .mode-btn[aria-pressed="true"]:hover, .mode-btn[aria-pressed="true"]:focus-visible { transform: translateY(-3px) scale(1.08); box-shadow: var(--sh-4); }
   .mode-btn:hover { animation: btnWiggle .45s ease-in-out; }
-  .snd-btn:hover, .snd-btn:focus-visible { background: var(--c-yellow-soft); transform: translateY(-3px) rotate(-2deg); box-shadow: 0 8px 0 var(--c-ink); }
+  .snd-btn:hover, .snd-btn:focus-visible, .icon-back:hover, .icon-back:focus-visible { background: var(--c-yellow-soft); transform: translateY(-3px); box-shadow: 0 7px 0 var(--c-ink); }
   .snd-btn:hover .snd-ico { animation: btnWiggle .45s ease-in-out; }
   .diff-btn:not(.selected):hover, .diff-btn:not(.selected):focus-visible { background: var(--c-yellow-soft); border-color: var(--c-ink); box-shadow: var(--sh-3); color: var(--c-ink); transform: translateY(-4px) scale(1.05); }
   .diff-btn.selected:hover, .diff-btn.selected:focus-visible { transform: translateY(-4px) scale(1.06); box-shadow: 0 6px 0 var(--c-ink); }
@@ -380,16 +414,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--c-purple); 
 @media (max-width: 639px) {
   #screen-menu { padding: 0; }
   .menu { overflow: hidden; }
-  .m-topbar { padding: max(var(--sat), 14px) max(var(--sar), 16px) 12px max(var(--sal), 16px); gap: var(--space-2); border-bottom: 0; background: transparent; }
-  .hs-pill { gap: 6px; padding: var(--space-1) var(--space-1) var(--space-1) 10px; border-radius: var(--r-lg); box-shadow: var(--sh-4); }
+  .m-topbar { padding: max(var(--sat), var(--corner-inset)) max(var(--sar), var(--corner-inset)) var(--space-3) max(var(--sal), var(--corner-inset)); border-bottom: 0; background: transparent; }
+  .hs-pill { gap: var(--space-1); padding: 0 var(--space-1) 0 var(--space-2); border-radius: var(--r-lg); box-shadow: var(--sh-4); }
   .hs-ico { display: grid; }                                                  /* the trophy stands in for the word on phones (the word stays for screen readers) */
   .hs-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .hs-value { padding: var(--space-1) 10px; font-size: var(--fs-body); line-height: 20px; border-radius: var(--r-md); }
-  .m-tools { gap: 6px; }
-  .motion { min-height: 48px; padding: 3px; gap: 2px; box-shadow: var(--sh-4); }
+  .hs-value { padding: var(--space-1) var(--space-2); font-size: var(--fs-body); line-height: 20px; border-radius: var(--r-md); }
+  .motion { padding: 3px; gap: 2px; box-shadow: var(--sh-4); }
   .motion-label, .mode-btn .per { display: none; }
-  .mode-btn { min-height: 40px; padding: var(--space-1) 9px; font-size: var(--fs-sm); }
-  .snd-btn { width: 48px; min-height: 48px; padding: 0; box-shadow: var(--sh-4); }
+  .mode-btn { min-height: 40px; padding: var(--space-1) var(--space-2); font-size: var(--fs-sm); }
+  .mode-btn::after { inset: -6px -2px; }
   .snd-pop { right: 0; }
 
   .m-body { flex: 1 1 auto; min-height: 0; max-width: none; margin: 0; padding: 20px 16px max(var(--sab), 14px); gap: 14px; align-items: stretch; }
@@ -419,6 +452,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--c-purple); 
   .m-sep { height: 3px; background: var(--c-ink-faint); }
   .main-btn { min-height: 58px; padding: var(--space-3) 20px; box-shadow: var(--sh-6); font-size: 28px; }
 }
+
+/* small phone (360): the Gerakan toggle has to fit between the record pill and the audio button, so the audio button keeps its place */
+@media (max-width: 479px) { .mode-btn { padding-left: var(--space-1); padding-right: var(--space-1); } }
 
 /* ============================== 5. GAME ============================== */
 #screen-game { touch-action: none; }          /* pinch-zoom is allowed elsewhere (a11y) but never while playing */
@@ -789,11 +825,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--c-purple); 
   .arena-head { padding-top: 10px; gap: var(--space-1); }
   .judge { padding: 5px 18px; font-size: var(--fs-lg); }
   /* menu */
-  .m-topbar { padding-top: max(var(--sat), 6px); padding-bottom: 6px; }
+  .m-topbar { padding-bottom: var(--space-2); }
   .m-body { gap: var(--space-2); padding-top: var(--space-1); }
   .m-hero .tag-green, .diff-label, .m-controls { display: none; }
-  .hs-pill, .motion, .snd-btn { min-height: 40px; padding-top: 3px; padding-bottom: 3px; box-shadow: var(--sh-3); }
-  .hs-value { padding: 3px var(--space-3); }
+  .hs-pill, .motion { padding-top: 3px; padding-bottom: 3px; box-shadow: var(--sh-3); }
+  .hs-value { padding: 2px var(--space-3); }
   .mode-btn { min-height: 36px; padding: 3px 10px; }
   .m-hero h1 { margin-top: var(--space-2); font-size: clamp(26px, 9dvh, 40px); }
   .levels { display: flex; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; gap: 10px; padding: 10px var(--space-3) var(--space-3); scrollbar-width: none; }

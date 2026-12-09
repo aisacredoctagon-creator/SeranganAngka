@@ -44,9 +44,9 @@
           </h1>
         </div>
         <div class="choices" role="group" aria-label="Pilih cara bermain">
-          <button type="button" class="choice choice-solo" data-act="solo"><span class="choice-ico" data-icon="play" data-size="34"></span><span class="choice-text"><span class="choice-name">Main Sendiri</span><span class="choice-sub">Latihan solo</span></span></button>
-          <button type="button" class="choice choice-join" data-act="join"><span class="choice-ico" data-icon="log-in" data-size="34"></span><span class="choice-text"><span class="choice-name">Gabung Ruangan</span><span class="choice-sub">Pakai kode dari guru</span></span></button>
-          <button type="button" class="choice choice-host" data-act="host"><span class="choice-ico" data-icon="presentation" data-size="34"></span><span class="choice-text"><span class="choice-name">Buat Ruangan</span><span class="choice-sub">Untuk guru</span></span></button>
+          <button type="button" class="choice choice-solo" data-act="solo"><span class="choice-ico" data-icon="play" data-size="34"></span><span class="choice-name">Main Sendiri</span></button>
+          <button type="button" class="choice choice-join" data-act="join"><span class="choice-ico" data-icon="log-in" data-size="34"></span><span class="choice-name">Gabung Ruangan</span></button>
+          <button type="button" class="choice choice-host" data-act="host"><span class="choice-ico" data-icon="presentation" data-size="34"></span><span class="choice-name">Buat Ruangan</span></button>
         </div>
       </div>
     </div>
@@ -202,7 +202,7 @@
   <section id="screen-wait" class="screen" aria-label="Ruang tunggu">
     <div class="wrap rm">
       <header class="rm-top">
-        <button id="wait-leave" type="button" class="icon-back" aria-label="Keluar"><span data-icon="log-out" data-size="24"></span></button>
+        <button id="wait-leave" type="button" class="icon-back" aria-label="Keluar" title="Keluar"><span data-icon="arrow-left" data-size="24"></span></button>
         <button id="wait-help" type="button" class="icon-back" aria-label="Cara Main"><span data-icon="help" data-size="24"></span></button>
       </header>
       <div class="rm-scroll">
@@ -227,38 +227,60 @@
   </section>
 
   <!-- ============ ROOM: TEACHER (lobby / live / result) ============ -->
-  <section id="screen-host" class="screen" aria-label="Ruangan guru">
-    <div class="wrap rm">
-      <header class="rm-top">
-        <button id="host-exit" type="button" class="icon-back" aria-label="Keluar"><span data-icon="log-out" data-size="24"></span></button>
-      </header>
-
-      <div class="rm-scroll">
-        <!-- lobby -->
-        <div id="host-lobby" class="host-view">
-          <div class="lobby">
-            <section class="rm-card share" aria-label="Ajak siswa">
-              <div id="host-qr" class="share-qr"></div>
-              <p class="share-or">atau buka <b id="host-site">alamat game</b> lalu masukkan kode</p>
-              <p id="host-warn" class="share-warn" hidden></p>
-              <div id="host-code" class="share-code" aria-label="Kode ruangan">------</div>
-              <button id="host-copy" type="button" class="m-btn outline share-copy"><span data-icon="link" data-size="22"></span><span id="host-copy-text">Salin Link</span></button>
+  <section id="screen-host" class="screen" aria-label="Ruangan guru" data-view="lobby">
+    <div class="wrap host-frame">
+      <!-- left rail, outside the panel: Keluar (lobby only) + sound -->
+      <div class="host-rail">
+        <button id="host-exit" type="button" class="icon-back host-exit" aria-label="Keluar" title="Keluar" aria-haspopup="dialog"><span data-icon="arrow-left" data-size="28"></span></button>
+        <div class="snd-wrap host-snd">
+          <button type="button" class="snd-btn" aria-label="Pengaturan suara" aria-expanded="false" aria-controls="snd-pop-host"><span class="snd-ico" data-icon="volume-1" data-size="24"></span></button>
+          <div id="snd-pop-host" class="snd-pop" hidden><div class="snd-title">Suara</div><div class="snd-panel" data-sound-panel></div></div>
+        </div>
+      </div>
+      <div class="rm-scroll host-main">
+        <!-- lobby: one panel = header (logo) + left column (QR, link, Soal + Mulai) + right column (students) -->
+        <div id="host-lobby" class="host-view lobby">
+          <header class="lobby-head">
+            <h2 id="lobby-title" class="sr-only">Lobi Ruangan</h2>
+            <div class="logo-sm" role="img" aria-label="Serangan Angka"><span class="logo-sm-word" aria-hidden="true">Serangan</span><span class="logo-sm-box" aria-hidden="true">Angka</span></div>
+          </header>
+          <div class="lobby-body">
+            <section class="lobby-join" aria-labelledby="lobby-qr-title">
+              <h3 id="lobby-qr-title" class="lobby-label">Scan QR</h3>
+              <div class="lobby-qr"><div id="host-qr" class="lobby-qr-card"></div></div>
+              <p class="lobby-or" aria-hidden="true"><span>atau</span></p>
+              <p id="host-warn" class="lobby-warn" hidden></p>
+              <span id="host-code" hidden>------</span>
+              <button id="host-copy" type="button" class="rm-btn lobby-copy"><span id="host-copy-ico" data-icon="link" data-size="22"></span><span id="host-copy-text">Salin Link</span></button>
+              <span id="host-copy-status" class="sr-only" role="status" aria-live="polite"></span>
             </section>
-            <section class="rm-card players" aria-label="Siswa">
-              <div class="players-head"><h2 class="players-title">Siswa <span id="host-count" class="count-badge">0</span></h2></div>
-              <div id="host-players" class="players-grid"></div>
-              <p id="host-empty" class="players-empty">Belum ada siswa. Tunjukkan kode atau QR di layar.</p>
-            </section>
-          </div>
-          <div class="deck-wrap">
-          <div class="deck">
-            <div class="deck-set">
-              <div id="host-settings-text" class="deck-text">-</div>
+            <div class="lobby-actions">
+              <section class="lobby-soal" aria-labelledby="lobby-soal-title">
+                <div class="lobby-soal-head">
+                  <h3 id="lobby-soal-title" class="lobby-label">Soal:</h3>
+                  <button id="host-settings-btn" type="button" class="rm-btn compact" aria-haspopup="dialog"><span data-icon="pencil" data-size="18"></span><span>Atur</span></button>
+                </div>
+                <div id="host-summary" class="lobby-summary" hidden>
+                  <p id="host-settings-text" class="lobby-summary-text">-</p>
+                  <button id="host-settings-edit" type="button" class="rm-btn compact icon-only" aria-haspopup="dialog" aria-label="Ubah pengaturan soal" title="Ubah pengaturan soal"><span data-icon="pencil" data-size="18"></span></button>
+                </div>
+              </section>
+              <button id="host-start" type="button" class="main-btn lobby-start" disabled>Mulai</button>
             </div>
-            <button id="host-settings-btn" type="button" class="m-btn outline deck-btn"><span data-icon="sliders" data-size="22"></span><span>Atur</span></button>
-            <button id="host-start" type="button" class="main-btn deck-start"><span class="play-tri" aria-hidden="true"></span>Mulai</button>
-          </div>
-          <p id="host-start-hint" class="deck-hint" role="status" hidden></p>
+            <section class="lobby-students" aria-labelledby="lobby-students-title">
+              <h3 id="lobby-students-title" class="sr-only">Daftar siswa</h3>
+              <p class="lobby-count" aria-live="polite" aria-atomic="true">Siswa (<span id="host-count">0</span>)</p>
+              <div class="lobby-roster">
+                <div class="lobby-scroll">
+                  <div id="host-players" class="lobby-grid" aria-label="Siswa di ruangan"></div>
+                  <div id="host-empty" class="lobby-empty">
+                    <span class="lobby-empty-icon" data-icon="users" data-size="36" aria-hidden="true"></span>
+                    <p class="lobby-empty-title">Menunggu siswa bergabung…</p>
+                    <p class="lobby-empty-hint">Minta siswa scan QR atau buka link</p>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
 
@@ -382,7 +404,6 @@
 <script src="js/audio.js"></script>
 <script src="js/game.js"></script>
 <script src="js/ui.js"></script>
-<script src="vendor/qrcode.js"></script>
 <script src="js/avatar-data.js"></script>
 <script src="js/avatar.js"></script>
 <script src="js/qr.js"></script>

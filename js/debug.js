@@ -69,8 +69,7 @@
     hostView('lobby');
     const P = people().slice(0, n), g = $('host-players');
     $('host-code').textContent = 'MWQXFF'; $('host-count').textContent = P.length; $('host-empty').hidden = P.length > 0;
-    $('host-settings-text').textContent = 'Penjumlahan • 60 BPM • 2 menit';
-    const h = $('host-start-hint'); h.hidden = !P.length; h.textContent = P.length + ' siswa siap. Setelah mulai, siswa baru tidak bisa masuk.';
+    $('host-settings-text').textContent = 'Penjumlahan • 60 BPM • 2 menit'; $('host-summary').hidden = false; $('host-settings-btn').hidden = true;
     g.innerHTML = '';
     P.forEach((p) => { const c = document.createElement('div'); c.className = 'chip' + (p.online ? '' : ' offline'); c.innerHTML = '<span class="chip-av"></span><span class="chip-name"></span>'; c.firstChild.appendChild(NA.avatar(null, 'md')); c.querySelector('.chip-name').textContent = p.name; g.appendChild(c); });
     $('host-start').disabled = !P.length;

@@ -10,6 +10,9 @@
   let deadline = 0;                                    // performance.now() when the current phase ends (countdown / play)
   let tick = 0, lanHost = '', prevStatus = '', shownCode = '', busy = false;
   let confettiFor = '';
+  let paintRaf = 0, copyTimer = 0;                     // one paint per frame (a burst of joins / leaves = one update); the "Tersalin!" timer
+  const dirty = { players: false, deck: false, live: false, result: false, first: false };
+  const chips = new Map();                              // student id -> { el, name, off, av }: only what changed is touched
 
   const show = (n) => NA.UI.show(n);
   const views = { lobby: $('host-lobby'), live: $('host-live'), result: $('host-result') };
@@ -26,6 +29,7 @@
       UI.modal({ title: 'Buka lewat server', body: (el) => { el.innerHTML = '<p class="rm-modal-text">Ruang kelas butuh server. Jalankan <b>npm install</b> lalu <b>npm start</b> di folder game, kemudian buka alamat yang tampil di terminal (mis. http://localhost:8123).</p>'; }, actions: [{ label: 'Mengerti', kind: 'primary' }] });
       return;
     }
+    NA.qr.preload();                                                                // the QR library is only fetched by a teacher
     const saved = Net.session.host();
     if (saved && saved.code && saved.hostToken) { enter(saved, true); return; }     // a room of mine is still open: carry on with it
     busy = true;
@@ -48,6 +52,8 @@
     st = null;
     prevStatus = '';
     shownCode = '';
+    shareKey = '';
+    resetRoster();
     show('host');
     setView('lobby');
     paintCode(c.code);
@@ -56,7 +62,7 @@
     paintDeck();
     Net.info().then((info) => {
       lanHost = info && info.lan && info.lan[0] ? info.lan[0] : '';
-      if (creds) paintShare(true);
+      if (creds) paintShare();
     });
     conn = Net.connect(c.code, {
       onStatus: (s) => UI.connection(s),
@@ -84,9 +90,15 @@
 
   function leave(toMenu) {
     clearInterval(tick);
+    cancelAnimationFrame(paintRaf);
+    paintRaf = 0;
+    clearTimeout(copyTimer);
+    resetCopy();
+    Object.keys(dirty).forEach((k) => { dirty[k] = false; });
     if (conn) { conn.close(); conn = null; }
     creds = null;
     st = null;
+    resetRoster();
     UI.countdown.hide();
     UI.connection('closed');
     UI.closeModal();
@@ -112,11 +124,23 @@
     if (s.code !== shownCode) paintCode(s.code);
     if (s.status !== prevStatus) onPhase(s.status, prevStatus);
     prevStatus = s.status;
-    if (s.status === 'lobby') { paintPlayers(s.players); paintDeck(); }
-    else if (s.status === 'countdown') { paintPlayers(s.players); }
-    else if (s.status === 'playing') paintLive();
-    else if (s.status === 'ended') paintResult(was && was.status !== 'ended');
+    if (s.status === 'lobby') { dirty.players = dirty.deck = true; }
+    else if (s.status === 'countdown') dirty.players = true;
+    else if (s.status === 'playing') dirty.live = true;
+    else if (s.status === 'ended') { dirty.result = true; dirty.first = dirty.first || !!(was && was.status !== 'ended'); }
+    if (!paintRaf) paintRaf = requestAnimationFrame(flush);
     onTick();
+  }
+
+  // everything the server state changes is painted once per frame, from the latest state
+  function flush() {
+    paintRaf = 0;
+    if (!st) return;
+    if (dirty.players) paintPlayers(st.players);
+    if (dirty.deck) paintDeck();
+    if (dirty.live) paintLive();
+    if (dirty.result) paintResult(dirty.first);
+    Object.keys(dirty).forEach((k) => { dirty[k] = false; });
   }
 
   function onPhase(status, from) {
@@ -145,60 +169,68 @@
   function paintCode(code) {
     shownCode = code;
     $('host-code').textContent = code;
-    paintShare(true);
+    paintShare();
   }
   let shareKey = '';
-  function paintShare(force) {
+  function paintShare() {
     const code = shownCode || (creds && creds.code) || '';
     if (!code) return;
     const link = Net.joinLink(code, lanHost);
     const key = code + '|' + link;
-    if (key === shareKey && !force) return;
-    shareKey = key;
-    const qr = $('host-qr');
-    qr.replaceChildren(NA.qr(link, `Kode QR untuk bergabung ke ruangan ${code}`));
-    $('host-site').textContent = link.replace(/^https?:\/\//, '').replace(/\?.*$/, '').replace(/\/$/, '');
     const warn = $('host-warn');
     const onlyHere = Net.isLocalPage && !lanHost;
     warn.hidden = !onlyHere;
     if (onlyHere) warn.textContent = 'Alamat ini hanya bisa dibuka di komputer ini. Sambungkan ke Wi-Fi yang sama dengan siswa, atau pakai alamat server yang bisa diakses mereka.';
+    if (key === shareKey) return;                                    // the QR is drawn once per room link, never again when a student joins
+    shareKey = key;
+    $('host-qr').replaceChildren(NA.qr(link, `Kode QR untuk bergabung ke ruangan ${code}`));
   }
 
+  // ---- the student list: keyed, only new / changed / removed tiles are touched ---------------------------------------------
+  const grid = $('host-players');
+  function resetRoster() { chips.clear(); grid.replaceChildren(); }
+  function makeChip(p) {
+    const el = document.createElement('div');
+    el.className = 'chip enter';
+    el.dataset.id = p.id;
+    el.innerHTML = '<span class="chip-av"></span><span class="chip-name"></span>';
+    el.firstChild.appendChild(NA.avatar(p.avatar, 'md'));
+    el.addEventListener('animationend', () => el.classList.remove('enter'), { once: true });
+    return { el, nameEl: el.querySelector('.chip-name'), avEl: el.querySelector('.avatar'), name: '', off: false, av: avatarKey(p.avatar) };
+  }
+  const avatarKey = (a) => (a ? `${a.animal}|${a.accessory}` : '');
   function paintPlayers(players) {
-    const grid = $('host-players');
     const list = players.filter((p) => !p.left);
-    $('host-count').textContent = String(list.length);
+    const count = $('host-count');
+    if (count.textContent !== String(list.length)) count.textContent = String(list.length);
     $('host-empty').hidden = list.length > 0;
-    const old = new Map([...grid.children].map((n) => [n.dataset.id, n]));
-    list.forEach((p) => {
-      let chip = old.get(String(p.id));
-      if (!chip) {
-        chip = document.createElement('div');
-        chip.className = 'chip enter';
-        chip.dataset.id = p.id;
-        chip.innerHTML = '<span class="chip-av"></span><span class="chip-name"></span>';
-        chip.firstChild.appendChild(NA.avatar(p.avatar, 'md'));
-        setTimeout(() => chip.classList.remove('enter'), 700);
-      }
-      old.delete(String(p.id));
-      NA.setAvatar(chip.querySelector('.avatar'), p.avatar);
-      if (chip.querySelector('.chip-name').textContent !== p.name) chip.querySelector('.chip-name').textContent = p.name;
-      chip.classList.toggle('offline', !p.online);
-      grid.appendChild(chip);                                         // (moves it to the end only when it was new; order = join order)
-    });
-    for (const n of old.values()) n.remove();
+    const seen = new Set();
+    let prev = null;
+    for (const p of list) {
+      const id = String(p.id);
+      let c = chips.get(id);
+      if (!c) { c = makeChip(p); chips.set(id, c); }
+      seen.add(id);
+      if (c.name !== p.name) { c.name = p.name; c.nameEl.textContent = p.name; }
+      const av = avatarKey(p.avatar);
+      if (c.av !== av) { c.av = av; NA.setAvatar(c.avEl, p.avatar); }
+      const off = !p.online;
+      if (c.off !== off) { c.off = off; c.el.classList.toggle('offline', off); }
+      const want = prev ? prev.el.nextSibling : grid.firstChild;      // join order; the DOM is only touched when a tile is out of place
+      if (c.el !== want) grid.insertBefore(c.el, want);
+      prev = c;
+    }
+    for (const [id, c] of chips) if (!seen.has(id)) { c.el.remove(); chips.delete(id); }
   }
 
+  // "Soal:": the Atur button until the game is set up, then the summary with a pencil. Mulai waits for students AND settings.
   function paintDeck() {
     const set = st && st.settings;
-    $('host-settings-text').textContent = set ? R.settingsSummary(set) : 'Belum diatur';
     const n = st ? st.players.filter((p) => !p.left).length : 0;
-    const start = $('host-start');
-    start.disabled = !st || !set || n === 0 || st.status !== 'lobby';
-    // With no students yet the list already says "Belum ada siswa", so the hint only speaks when it adds something.
-    const hint = $('host-start-hint');
-    hint.textContent = !set ? 'Atur permainan dulu sebelum mulai.' : n === 0 ? '' : `${n} siswa siap. Setelah mulai, siswa baru tidak bisa masuk.`;
-    hint.hidden = !hint.textContent;
+    $('host-summary').hidden = !set;
+    $('host-settings-btn').hidden = !!set;
+    if (set) { const txt = R.settingsSummary(set); if ($('host-settings-text').textContent !== txt) $('host-settings-text').textContent = txt; }
+    $('host-start').disabled = !st || !set || n === 0 || st.status !== 'lobby';
   }
 
   async function startGame() {
@@ -316,19 +348,29 @@
   document.querySelectorAll('[data-act="host"]').forEach((b) => b.addEventListener('click', openRoom));
   $('host-exit').addEventListener('click', exitRoom);
   $('host-settings-btn').addEventListener('click', openSettings);
+  $('host-settings-edit').addEventListener('click', openSettings);
   $('host-start').addEventListener('click', startGame);
   $('live-end').addEventListener('click', endGame);
   $('hr-csv').addEventListener('click', downloadCsv);
   $('hr-again').addEventListener('click', playAgain);
   $('hr-close').addEventListener('click', closeFromResult);
-  $('host-copy').addEventListener('click', async () => {
+  const copyBtn = $('host-copy'), copyTxt = $('host-copy-text'), copyIco = $('host-copy-ico'), copyStatus = $('host-copy-status');
+  function resetCopy() {
+    copyBtn.classList.remove('done');
+    copyIco.innerHTML = NA.icon('link', 22);
+    copyTxt.textContent = 'Salin Link';
+    copyStatus.textContent = '';
+  }
+  copyBtn.addEventListener('click', async () => {
     if (!shownCode) return;
     const ok = await UI.copy(Net.joinLink(shownCode, lanHost));
-    const btn = $('host-copy'), txt = $('host-copy-text');
     if (!ok) { UI.toast('Gagal menyalin. Salin alamat di layar secara manual.', 'bad'); return; }
-    btn.classList.add('done');
-    txt.textContent = 'Link Tersalin!';
-    setTimeout(() => { btn.classList.remove('done'); txt.textContent = 'Salin Link'; }, 1800);
+    clearTimeout(copyTimer);
+    copyBtn.classList.add('done');
+    copyIco.innerHTML = NA.icon('check', 22);
+    copyTxt.textContent = 'Tersalin!';
+    copyStatus.textContent = 'Link tersalin';
+    copyTimer = setTimeout(resetCopy, 1600);
   });
 
   // a refresh of the page: carry on with the open room (silently gives up when it is gone)
