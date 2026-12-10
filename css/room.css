@@ -36,9 +36,8 @@
 .home-body { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 920px; margin: 0 auto; padding: 8px 16px max(var(--sab), 24px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(24px, 6dvh, 56px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .home-body::-webkit-scrollbar { display: none; }
 .home-body .m-hero { flex: none; }
-.choices { flex: none; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.choices { flex: none; width: 100%; max-width: 640px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }   /* students join through the teacher's QR / link, so the home screen offers only solo and "Buat Ruangan" */
 .choice { --tone: var(--c-coral); --tone-ink: var(--c-on-accent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); padding: var(--space-5) var(--space-4); background: var(--c-surface); border: var(--bw) solid var(--c-ink); border-radius: var(--r-xl); box-shadow: var(--sh-8); color: var(--c-ink); text-align: center; transition: transform .18s cubic-bezier(.3, 1.7, .5, 1), box-shadow .18s, background-color .15s; }
-.choice-join { --tone: var(--c-yellow); --tone-ink: var(--c-ink); }
 .choice-host { --tone: var(--c-sky); --tone-ink: var(--c-ink); }
 .choice-ico { flex: none; display: grid; place-items: center; width: 64px; height: 64px; background: var(--tone); border: var(--bw) solid var(--c-ink); border-radius: var(--r-lg); box-shadow: var(--sh-4); color: var(--tone-ink); }
 .choice-solo .choice-ico .ic { fill: currentColor; }
@@ -50,7 +49,7 @@
   .home-body .m-hero { margin-top: auto; }                  /* centred when it fits, scrolls from the top when it does not */
   .home-body .choices { margin-bottom: auto; }
   .choices { grid-template-columns: 1fr; gap: var(--space-4); }
-  .choice { flex-direction: row; gap: var(--space-4); padding: var(--space-4); box-shadow: var(--sh-6); }
+  .choice { flex-direction: row; justify-content: flex-start; gap: var(--space-4); padding: var(--space-4) var(--space-5); box-shadow: var(--sh-6); }   /* icons and names line up in one column */
   .choice:active { box-shadow: var(--sh-3); }
 }
 @media (max-height: 520px) {
@@ -198,7 +197,7 @@
 /* left column: QR + link */
 .lobby-join { grid-area: join; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--lobby-gap); min-block-size: 0; text-align: center; }
 .lobby-qr { container-type: size; display: grid; place-items: center; flex: 1 1 0; inline-size: 100%; min-block-size: var(--lobby-qr-min); max-block-size: var(--lobby-qr-max); }
-.lobby-qr-card { inline-size: min(100cqi, 100cqb); max-inline-size: var(--lobby-qr-max); aspect-ratio: 1; padding: var(--space-3); background: var(--c-on-accent); border: var(--bw) solid var(--c-ink); border-radius: var(--r-lg); box-shadow: var(--sh-4); }
+.lobby-qr-card { inline-size: min(100cqi, 100cqb); max-inline-size: var(--lobby-qr-max); aspect-ratio: 1; padding: var(--space-1); background: var(--c-on-accent); border: var(--bw) solid var(--c-ink); border-radius: var(--r-lg); box-shadow: var(--sh-4); }
 .qr { width: 100%; height: 100%; }
 .qr svg { display: block; width: 100%; height: 100%; }
 .lobby-or { flex: none; display: flex; align-items: center; gap: var(--space-3); inline-size: min(100%, var(--lobby-or-w)); margin: 0; font: 700 var(--fs-lg)/24px var(--f-num); color: var(--c-text-2); }
@@ -270,7 +269,7 @@
   /* the lobby: edge to edge, the rail buttons sit on the sticky header (Keluar left, sound right) */
   #screen-host[data-view="lobby"] .host-frame { display: block; position: relative; padding: 0; }
   #screen-host[data-view="lobby"] .host-rail { position: absolute; inset-block-start: 0; inset-inline: 0; z-index: var(--z-hud); justify-content: space-between; align-items: center; block-size: calc(var(--lobby-head-h) + var(--sat)); padding: var(--sat) max(var(--sal), var(--corner-inset)) 0 max(var(--sal), var(--corner-inset)); pointer-events: none; }
-  #screen-host[data-view="lobby"] .host-rail > * { pointer-events: auto; }
+  #screen-host.active[data-view="lobby"] .host-rail > * { pointer-events: auto; }   /* only while the teacher's screen is the visible one: an unseen screen must never catch a student's tap */
   #screen-host[data-view="lobby"] .host-main { block-size: 100%; padding: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .lobby { display: block; min-block-size: 100%; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
   .lobby-head { position: sticky; inset-block-start: 0; z-index: var(--z-sticky); justify-content: center; min-block-size: calc(var(--lobby-head-h) + var(--sat)); padding-block-start: var(--sat); padding-inline: calc(max(var(--sal), var(--corner-inset)) + var(--corner-size) + var(--space-3)); background: var(--c-surface); }

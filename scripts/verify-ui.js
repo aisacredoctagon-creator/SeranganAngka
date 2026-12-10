@@ -99,8 +99,8 @@ const STATES = {
   '07-gabung': 'NA.UI.show("join")',
   '08-gabung-galat': 'NA.UI.show("join"), (() => { const e = document.getElementById("join-error"); e.hidden = false; e.textContent = NA.Room.ERROR_TEXT["not-found"]; })()',
   '09-tunggu': 'NA.UI.show("wait"), (() => { document.getElementById("wait-name").textContent = "Halo, Budi!"; })()',
-  '10-guru-lobi': `(() => { ${hostView('lobby')}; const d = document, P = ${PEOPLE}; d.getElementById('host-code').textContent = 'MWQXFF'; d.getElementById('host-count').textContent = P.length; d.getElementById('host-empty').hidden = true; d.getElementById('host-settings-text').textContent = 'Penjumlahan • 60 BPM • 2 menit'; d.getElementById('host-summary').hidden = false; d.getElementById('host-settings-btn').hidden = true; const g = d.getElementById('host-players'); g.innerHTML = ''; P.forEach((p) => { const c = d.createElement('div'); c.className = 'chip' + (p.online ? '' : ' offline'); c.innerHTML = '<span class=chip-av></span><span class=chip-name></span>'; c.firstChild.appendChild(NA.avatar(null, 'md')); c.querySelector('.chip-name').textContent = p.name; g.appendChild(c); }); d.getElementById('host-start').disabled = false; })()`,
-  '11-guru-lobi-kosong': `(() => { ${hostView('lobby')}; const d = document; d.getElementById('host-code').textContent = 'MWQXFF'; d.getElementById('host-players').innerHTML = ''; d.getElementById('host-empty').hidden = false; d.getElementById('host-count').textContent = '0'; d.getElementById('host-summary').hidden = true; d.getElementById('host-settings-btn').hidden = false; d.getElementById('host-start').disabled = true; })()`,
+  '10-guru-lobi': `(() => { ${hostView('lobby')}; const d = document, P = ${PEOPLE}; d.getElementById('host-count').textContent = P.length; d.getElementById('host-empty').hidden = true; d.getElementById('host-settings-text').textContent = 'Penjumlahan • 60 BPM • 2 menit'; d.getElementById('host-summary').hidden = false; d.getElementById('host-settings-btn').hidden = true; const g = d.getElementById('host-players'); g.innerHTML = ''; P.forEach((p) => { const c = d.createElement('div'); c.className = 'chip' + (p.online ? '' : ' offline'); c.innerHTML = '<span class=chip-av></span><span class=chip-name></span>'; c.firstChild.appendChild(NA.avatar(null, 'md')); c.querySelector('.chip-name').textContent = p.name; g.appendChild(c); }); d.getElementById('host-start').disabled = false; })()`,
+  '11-guru-lobi-kosong': `(() => { ${hostView('lobby')}; const d = document; d.getElementById('host-players').innerHTML = ''; d.getElementById('host-empty').hidden = false; d.getElementById('host-count').textContent = '0'; d.getElementById('host-summary').hidden = true; d.getElementById('host-settings-btn').hidden = false; d.getElementById('host-start').disabled = true; })()`,
   '12-guru-langsung': `(() => { ${hostView('live')}; document.getElementById('live-time').textContent = '1:23'; NA.RoomUI.renderRankList(document.getElementById('live-board'), ${ROWS}, { bars: true, still: true }); })()`,
   '13-guru-hasil': `(() => { ${hostView('result')}; const R = [['Budi', 45, 1], ['Ani', 45, 1], ['Fajar', 15, 3], ['Gita', 15, 3], ['Dewi', 15, 3], ['Eko', 15, 3]].map(([name, score, rank], i) => ({ key: i + 1, rank, name, avatar: null, score })); document.getElementById('hr-sub').textContent = NA.Room.END_TEXT.host; NA.RoomUI.result.podium.render(R); NA.RoomUI.result.list.render(R); })()`,
   '14-hasil-siswa': `(() => { NA.UI.show('sresult'); document.getElementById('sr-podium').hidden = false; NA.RoomUI.studentResult.podium.render(${ROWS}, 3); document.getElementById('sr-rest').hidden = false; NA.RoomUI.studentResult.rest.render(${ROWS}.slice(3), 3); document.getElementById('sr-rank-num').textContent = '3'; document.getElementById('sr-rank-of').textContent = '14'; })()`,
@@ -137,6 +137,9 @@ const check = (name, ok, detail) => { checks.push({ name, ok }); console.log(`  
 const clickText = (sel, text) => `(() => { const b = [...document.querySelectorAll(${JSON.stringify(sel)})].find((x) => x.textContent.trim().startsWith(${JSON.stringify(text)})); if (b) b.click(); return !!b; })()`;
 const fillJoin = (code, name) => `(() => { const c = document.getElementById('join-code'), n = document.getElementById('join-name'); c.value = ${JSON.stringify(code)}; c.dispatchEvent(new Event('input', { bubbles: true })); n.value = ${JSON.stringify(name)}; n.dispatchEvent(new Event('input', { bubbles: true })); document.getElementById('join-go').click(); })()`;
 const errText = "(document.getElementById('join-error') || {}).hidden === false ? document.getElementById('join-error').textContent : ''";
+const hostCode = (p) => p.ev("(NA.Net.session.host() || {}).code || ''");   // the code is not on screen any more: read it from the saved session
+const openJoin = async (p) => { await p.go(BASE + '/?join'); await p.waitFor("document.querySelector('.screen.active').id === 'screen-join'"); };
+const confirmYes = async (p, label) => { await sleep(500); await p.ev(clickText('#overlay-room.open .rm-modal button', label)); };
 const modalText = "(document.querySelector('#overlay-room.open .rm-modal') || {}).textContent || ''";
 
 async function multi(b, errors) {
@@ -147,34 +150,33 @@ async function multi(b, errors) {
   console.log('guru membuka ruangan');
   await host.ev(clickText('.choice', 'Buat Ruangan'));
   check('guru: layar lobi tampil', await host.waitFor("document.querySelector('.screen.active').id === 'screen-host'"));
-  await host.waitFor("/^[A-Z0-9]{6}$/.test(document.getElementById('host-code').textContent.trim())");
-  const code = (await host.ev("document.getElementById('host-code').textContent.trim()"));
+  await host.waitFor("/^[A-Z0-9]{6}$/.test((NA.Net.session.host() || {}).code || '')");
+  const code = await hostCode(host);
   check('guru: kode 6 karakter', /^[A-Z0-9]{6}$/.test(code), code);
 
   console.log('kode salah / input tidak valid');
-  await s1.ev(clickText('.choice', 'Gabung Ruangan'));
-  await s1.waitFor("document.querySelector('.screen.active').id === 'screen-join'");
+  await openJoin(s1);
   await s1.ev(fillJoin('ZZZZZZ', 'Budi')); await s1.waitFor(`${errText}`);
   const e1 = await s1.ev(errText); check('siswa: kode salah menampilkan pesan', /tidak ditemukan/i.test(e1), e1);
   await s1.shot(path.join(dir, '01-kode-salah.jpg'));
-  await s1.ev(fillJoin('AB', 'Budi')); const e2 = await s1.ev(errText); check('siswa: kode terlalu pendek ditolak', /6 huruf/i.test(e2), e2);
+  await s1.ev(fillJoin('AB', 'Budi')); const e2 = await s1.ev(errText); check('siswa: kode terlalu pendek ditolak', /tautan/i.test(e2), e2);
   await s1.ev(fillJoin(code, '')); const e3 = await s1.ev(errText); check('siswa: nama kosong ditolak', /nama/i.test(e3), e3);
 
   console.log('dua siswa masuk');
   await s1.ev(fillJoin(code, 'Budi'));
   check('siswa 1 masuk ruang tunggu', await s1.waitFor("document.querySelector('.screen.active').id === 'screen-wait'"));
-  await s2.ev(clickText('.choice', 'Gabung Ruangan')); await s2.waitFor("document.querySelector('.screen.active').id === 'screen-join'");
+  await openJoin(s2);
   await s2.ev(fillJoin(code, 'Siti'));
   check('siswa 2 masuk ruang tunggu', await s2.waitFor("document.querySelector('.screen.active').id === 'screen-wait'"));
   check('guru melihat 2 siswa', await host.waitFor("document.getElementById('host-count').textContent.trim() === '2'"));
-  await s3.ev(clickText('.choice', 'Gabung Ruangan')); await s3.waitFor("document.querySelector('.screen.active').id === 'screen-join'");
+  await openJoin(s3);
   await s3.ev(fillJoin(code, 'budi')); await s3.waitFor(errText);
   const e4 = await s3.ev(errText); check('siswa 3: nama kembar ditolak', /sudah dipakai/i.test(e4), e4);
   await host.shot(path.join(dir, '02-guru-2-siswa.jpg')); await s1.shot(path.join(dir, '03-siswa-tunggu.jpg'));
 
   console.log('siswa keluar');
-  await s2.ev(clickText('#wait-leave', ''));                       // no confirmation dialog: leaving is one tap
-  check('siswa 2 kembali ke layar Pilih', await s2.waitFor("document.querySelector('.screen.active').id === 'screen-home'"));
+  await s2.ev(clickText('#wait-leave', ''));                       // the student's back arrow leaves at once (the name form is one step away)
+  check('siswa 2 kembali ke isi nama (kode ruangan tetap)', await s2.waitFor("document.querySelector('.screen.active').id === 'screen-join' && document.getElementById('join-code').value === '${code}'".replace('${code}', code)));
   check('guru melihat 1 siswa setelah siswa keluar', await host.waitFor("document.getElementById('host-count').textContent.trim() === '1'"));
 
   console.log('permainan berjalan (ruangan terkunci)');
@@ -187,7 +189,7 @@ async function multi(b, errors) {
   await s1.shot(path.join(dir, '04-siswa-main.jpg')); await host.shot(path.join(dir, '05-guru-langsung.jpg'));
 
   console.log('guru menutup ruangan');
-  await host.ev(clickText('#host-exit', ''));                      // Keluar closes the room at once (no dialog)
+  await host.ev(clickText('#host-exit', '')); await confirmYes(host, 'Tutup Ruangan');   // the back arrow asks first
   check('guru kembali ke layar Pilih', await host.waitFor("document.querySelector('.screen.active').id === 'screen-home'"));
   const closed = await s1.waitFor(`document.querySelector('.screen.active').id !== 'screen-game' && document.querySelector('.screen.active').id !== 'screen-wait'`, 8000);
   const sShown = await s1.ev("document.querySelector('.screen.active').id + ' | ' + ((document.querySelector('#overlay-room.open .rm-modal') || {}).textContent || '').slice(0, 80)");
@@ -196,18 +198,17 @@ async function multi(b, errors) {
 
   console.log('ruangan penuh (200 bot)');
   await host.ev(clickText('.choice', 'Buat Ruangan'));
-  await host.waitFor(`/^[A-Z0-9]{6}$/.test(document.getElementById('host-code').textContent.trim()) && document.getElementById('host-code').textContent.trim() !== '${code}'`);   // the old code stays in the DOM until the new room paints
-  const code2 = await host.ev("document.getElementById('host-code').textContent.trim()"); if (process.env.DEBUG_BOTS) console.log('code2', code2);
+  await host.waitFor(`/^[A-Z0-9]{6}$/.test((NA.Net.session.host() || {}).code || '') && NA.Net.session.host().code !== '${code}'`);   // the old code stays in the DOM until the new room paints
+  const code2 = await hostCode(host); if (process.env.DEBUG_BOTS) console.log('code2', code2);
   const bots = [0, 1, 2, 3].map((i) => spawn(process.execPath, [path.join(__dirname, '..', 'server', 'bots.js'), code2, '-n', '50', '--prefix', 'B' + 'ABCD'[i], '-u', BASE, '--speed', '4'], { stdio: process.env.DEBUG_BOTS ? 'inherit' : 'ignore' }));
   const full = await host.waitFor("Number(document.getElementById('host-count').textContent) >= 200", 40000);
   check('200 bot masuk', full, await host.ev("document.getElementById('host-count').textContent"));
-  await s3.ev(clickText('.choice', 'Gabung Ruangan')).catch(() => {});
-  await s3.ev("NA.UI.show('home')"); await s3.ev(clickText('.choice', 'Gabung Ruangan')); await s3.waitFor("document.querySelector('.screen.active').id === 'screen-join'");
+  await openJoin(s3);
   await s3.ev(fillJoin(code2, 'Terakhir')); await s3.waitFor(errText);
   const e6 = await s3.ev(errText); check('siswa: ruangan penuh ditolak', /penuh/i.test(e6), e6);
   await s3.shot(path.join(dir, '07-ruangan-penuh.jpg'));
   bots.forEach((x) => x.kill());
-  await host.ev(clickText('#host-exit', ''));
+  await host.ev(clickText('#host-exit', '')); await confirmYes(host, 'Tutup Ruangan');
 
   const bad = checks.filter((c) => !c.ok);
   console.log(`multi: ${checks.length - bad.length}/${checks.length} lolos`);

@@ -112,6 +112,17 @@
   UI.closeModal = () => { if (current) current.close(undefined, true); };
   UI.hasModal = () => !!current;
 
+  // A yes / no question. Resolves true only for the confirming button (Esc / backdrop / cancel = false).
+  UI.confirm = function (o) {
+    return UI.modal({
+      title: o.title, className: 'confirm', body: (el) => { el.innerHTML = `<p class="rm-modal-text">${esc(o.text || '')}</p>`; },
+      actions: [
+        { label: o.ok || 'Ya', kind: o.danger ? 'danger' : 'primary', value: true },
+        { label: o.cancel || 'Batal', kind: 'outline', value: false },
+      ],
+    }).closed.then((v) => v === true);
+  };
+
   // ---- how to play (student) ---------------------------------------------------------------------------------------
   UI.howTo = function () {
     const keys = C.keys[3].map((k) => `<kbd class="key-chip">${k.label}</kbd>`).join('');

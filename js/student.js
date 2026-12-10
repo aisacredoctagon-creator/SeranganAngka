@@ -40,15 +40,13 @@
   for (const el of [nameInput]) el.addEventListener('focus', () => setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300));
   codeInput.addEventListener('input', () => setError(''));   // (the code is a hidden value; tests set it directly)
   nameInput.addEventListener('input', () => setError(''));
-  $('join-back').addEventListener('click', () => { leave(false); phase = 'none'; show('home'); });
-  document.querySelectorAll('[data-act="join"]').forEach((b) => b.addEventListener('click', () => openJoin()));
   $('join-form').addEventListener('submit', (e) => { e.preventDefault(); submitJoin(); });
 
   async function submitJoin() {
     const code = R.normalizeCode(codeInput.value);
     const name = R.cleanName(nameInput.value);
     if (!code) return setError('Pindai QR atau buka tautan dari gurumu untuk masuk ruangan.');
-    if (!R.isCode(code)) return setError('Kode ruangan terdiri dari 6 huruf atau angka.', 'code');
+    if (!R.isCode(code)) return setError('Tautan ruangan tidak valid. Pindai ulang QR dari gurumu.');
     if (!name) return setError(R.ERROR_TEXT['name-empty'], 'name');
     if (R.isRudeName(name)) return setError(R.ERROR_TEXT['name-rude'], 'name');
     if (!Net.canServe) return setError('Buka game lewat alamat server dari gurumu, bukan dari berkas.');
@@ -131,13 +129,16 @@
     if (toMenu) { phase = 'none'; Net.session.setStudent(null); show('home'); }
   }
 
+  // Leaving a room lands on the name form of the same room (the code stays, hidden), not on the home screen.
   async function leaveRoom() {
+    const code = sess ? sess.code : '';
     try { if (conn) await conn.request('student:leave'); } catch (e) { /* the server drops us anyway */ }
     leave(true);
+    openJoin(code);
   }
-  $('wait-leave').addEventListener('click', leaveRoom);
+  $('wait-leave').addEventListener('click', leaveRoom);              // the student can come straight back through the name form, so no confirmation
   $('rmm-leave').addEventListener('click', leaveRoom);
-  $('sr-leave').addEventListener('click', async () => { try { if (conn) await conn.request('student:leave'); } catch (e) { /* ignore */ } leave(true); openJoin(); });   // Keluar on the result: back to the join screen (empty code), not the home screen
+  $('sr-leave').addEventListener('click', leaveRoom);                // Keluar on the result: the same, back to the name form
 
   // ---- state -----------------------------------------------------------------------------------------------------------
   function apply(s, again) {

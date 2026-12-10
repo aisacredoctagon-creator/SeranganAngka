@@ -90,7 +90,7 @@
 
   // ---- messages (Indonesian; the server sends the text, the browser shows it as it is) -------------------------
   R.ERROR_TEXT = {
-    'not-found': 'Kode tidak ditemukan atau ruangan sudah ditutup.',
+    'not-found': 'Ruangan tidak ditemukan atau sudah ditutup.',
     locked: 'Permainan sudah dimulai. Tunggu permainan berikutnya.',
     'name-empty': 'Tulis nama panggilanmu dulu.',
     'name-rude': 'Pakai nama panggilan yang sopan.',

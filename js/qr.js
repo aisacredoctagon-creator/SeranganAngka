@@ -32,7 +32,7 @@
         const qr = window.qrcode(0, 'M');
         qr.addData(text);
         qr.make();
-        box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+        box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true })   /* 16 = a 4-module quiet zone inside the drawing: it grows with the code, so cameras find it at any size */;
       } catch (e) { /* text too long: leave the box empty */ }
     };
     if (ready()) draw(); else load().then(draw, () => { /* offline: the link can still be copied */ });

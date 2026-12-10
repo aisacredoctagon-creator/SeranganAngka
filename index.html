@@ -45,7 +45,6 @@
         </div>
         <div class="choices" role="group" aria-label="Pilih cara bermain">
           <button type="button" class="choice choice-solo" data-act="solo"><span class="choice-ico" data-icon="play" data-size="34"></span><span class="choice-name">Main Sendiri</span></button>
-          <button type="button" class="choice choice-join" data-act="join"><span class="choice-ico" data-icon="log-in" data-size="34"></span><span class="choice-name">Gabung Ruangan</span></button>
           <button type="button" class="choice choice-host" data-act="host"><span class="choice-ico" data-icon="presentation" data-size="34"></span><span class="choice-name">Buat Ruangan</span></button>
         </div>
       </div>
@@ -177,9 +176,6 @@
   <!-- ============ ROOM: JOIN (student) ============ -->
   <section id="screen-join" class="screen" aria-label="Gabung ruangan">
     <div class="wrap rm">
-      <header class="rm-top">
-        <button id="join-back" type="button" class="icon-back" aria-label="Kembali"><span data-icon="arrow-left" data-size="24"></span></button>
-      </header>
       <div class="rm-scroll rm-center">
         <form id="join-form" class="rm-card join-card" novalidate autocomplete="off">
           <input id="join-code" type="hidden">   <!-- the room code comes from the QR / link (?room=CODE); there is no field for it -->
@@ -250,7 +246,6 @@
               <div class="lobby-qr"><div id="host-qr" class="lobby-qr-card"></div></div>
               <p class="lobby-or" aria-hidden="true"><span>atau</span></p>
               <p id="host-warn" class="lobby-warn" hidden></p>
-              <span id="host-code" hidden>------</span>
               <button id="host-copy" type="button" class="rm-btn lobby-copy"><span id="host-copy-ico" data-icon="link" data-size="22"></span><span id="host-copy-text">Salin Link</span></button>
               <span id="host-copy-status" class="sr-only" role="status" aria-live="polite"></span>
             </section>

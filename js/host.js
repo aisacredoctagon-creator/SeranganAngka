@@ -166,8 +166,7 @@
 
   // ---- lobby ---------------------------------------------------------------------------------------------------------
   function paintCode(code) {
-    shownCode = code;
-    $('host-code').textContent = code;
+    shownCode = code;                                              // (the code is never shown on screen: students come in through the QR / link)
     paintShare();
   }
   let shareKey = '';
@@ -182,7 +181,7 @@
     if (onlyHere) warn.textContent = 'Alamat ini hanya bisa dibuka di komputer ini. Sambungkan ke Wi-Fi yang sama dengan siswa, atau pakai alamat server yang bisa diakses mereka.';
     if (key === shareKey) return;                                    // the QR is drawn once per room link, never again when a student joins
     shareKey = key;
-    $('host-qr').replaceChildren(NA.qr(link, `Kode QR untuk bergabung ke ruangan ${code}`));
+    $('host-qr').replaceChildren(NA.qr(link, 'Kode QR untuk bergabung ke ruangan'));
   }
 
   // ---- the student list: keyed, only new / changed / removed tiles are touched ---------------------------------------------
@@ -340,7 +339,9 @@
 
   // ---- buttons ---------------------------------------------------------------------------------------------------------------
   document.querySelectorAll('[data-act="host"]').forEach((b) => b.addEventListener('click', openRoom));
-  $('host-exit').addEventListener('click', closeRoom);
+  $('host-exit').addEventListener('click', async () => {          // the back arrow asks first: closing the room sends every student out
+    if (await UI.confirm({ title: 'Tutup ruangan?', text: 'Semua siswa akan ikut keluar.', ok: 'Tutup Ruangan', cancel: 'Tetap di sini', danger: true })) closeRoom();
+  });
   $('host-settings-btn').addEventListener('click', openSettings);
   $('host-settings-edit').addEventListener('click', openSettings);
   $('host-start').addEventListener('click', startGame);
