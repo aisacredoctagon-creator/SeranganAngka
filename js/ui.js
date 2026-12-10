@@ -56,13 +56,16 @@
     $('countdown').classList.remove('open');
     $('screen-game').classList.remove('paused');
     if (name === 'menu') renderMenu();
-    if (name === 'menu' || name === 'home') startMenuMusic(); else A.menuMusic(false);
+    syncMusic();
   }
+  function syncMusic() { if (onMenuScreen()) startMenuMusic(); else A.menuMusic(false); }
 
   // ---- Menu -------------------------------------------------------------------
   // The menu BGM starts as soon as the browser lets audio run (first click / key press) and stops when a game starts.
   let launching = false;
-  const onMenuScreen = () => $('screen-menu').classList.contains('active') || $('screen-home').classList.contains('active');   // both screens play the menu BGM
+  // the menu BGM plays on the home and menu screens and carries on through the room screens before a game (join, the teacher's lobby and final result; silent only while the game is live)
+  const onMenuScreen = () => ['menu', 'home', 'join'].some((n) => $('screen-' + n).classList.contains('active')) ||
+    ($('screen-host').classList.contains('active') && $('screen-host').dataset.view !== 'live');
   function startMenuMusic() {
     if (launching) return;
     A.ready(1500).then((ok) => {
@@ -370,7 +373,7 @@
   window.addEventListener('unhandledrejection', (e) => showError(String(e.reason && e.reason.message || e.reason)));
 
   // what the room screens (js/room-ui.js, host.js, student.js) use from here
-  NA.UI = { show, previewResults: (r) => { last = r; renderResults(r); show('results'); }, buttonSounds, icons: () => $$('[data-icon]').forEach((n) => { if (!n.firstChild) n.innerHTML = NA.icon(n.dataset.icon, +n.dataset.size || 24); }) };
+  NA.UI = { show, syncMusic, previewResults: (r) => { last = r; renderResults(r); show('results'); }, buttonSounds, icons: () => $$('[data-icon]').forEach((n) => { if (!n.firstChild) n.innerHTML = NA.icon(n.dataset.icon, +n.dataset.size || 24); }) };
 
   // ---- go ---------------------------------------------------------------------------
   G.init();

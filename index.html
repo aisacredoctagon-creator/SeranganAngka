@@ -99,20 +99,19 @@
   <section id="screen-game" class="screen" aria-label="Permainan">
     <div class="wrap game">
       <div class="hud">
+        <div id="room-hud" class="room-hud" hidden>
+          <div class="hud-time" role="timer" aria-label="Sisa waktu"><span class="hud-time-ico" data-icon="clock" data-size="22" aria-hidden="true"></span><b id="rh-time">0:00</b></div>
+        </div>
         <div class="hud-combo">
           <div id="combo-label" class="hud-label">COMBO <b>X1</b></div>
           <div id="combo-dots" class="dots" aria-hidden="true"></div>
         </div>
         <div class="hud-score">
           <div id="score" class="score" aria-label="Skor">0</div>
-          <div class="hud-time" aria-label="Sisa waktu"><b id="rh-time">0:00</b></div>
         </div>
         <div class="hud-right">
           <button id="btn-pause" type="button" class="pause-btn" aria-label="Jeda"><span class="pause-ico" data-icon="pause" data-size="20"></span></button>
           <div id="lives" class="lives" aria-label="Nyawa"></div>
-          <div id="room-hud" class="room-hud" hidden>
-            <span class="rh-pill rh-rank" aria-label="Peringkat"><span class="rh-hash">#</span><b id="rh-rank">-</b><span class="rh-of">/<span id="rh-count">-</span></span></span>
-          </div>
         </div>
       </div>
 
@@ -183,10 +182,7 @@
       </header>
       <div class="rm-scroll rm-center">
         <form id="join-form" class="rm-card join-card" novalidate autocomplete="off">
-          <div class="fld">
-            <label class="fld-label" for="join-code">Kode Ruangan</label>
-            <input id="join-code" class="fld-input code" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="6" placeholder="ABC234" aria-describedby="join-error">
-          </div>
+          <input id="join-code" type="hidden">   <!-- the room code comes from the QR / link (?room=CODE); there is no field for it -->
           <div class="fld">
             <label class="fld-label" for="join-name">Nama Panggilan</label>
             <input id="join-name" class="fld-input" type="text" autocomplete="nickname" autocorrect="off" spellcheck="false" maxlength="15" placeholder="Contoh: Budi" aria-describedby="join-error">
@@ -201,10 +197,8 @@
   <!-- ============ ROOM: WAITING ROOM (student) ============ -->
   <section id="screen-wait" class="screen" aria-label="Ruang tunggu">
     <div class="wrap rm">
-      <header class="rm-top wait-top">
+      <header class="rm-top">
         <button id="wait-leave" type="button" class="icon-back" aria-label="Keluar" title="Keluar"><span data-icon="arrow-left" data-size="24"></span></button>
-        <p class="room-chip">Ruangan <b id="wait-code">------</b></p>
-        <span class="wait-top-gap" aria-hidden="true"></span>
       </header>
       <div class="rm-scroll">
         <div class="wait">
@@ -341,8 +335,11 @@
             <p id="sr-wait" class="sres-wait"></p>
           </header>
           <ol id="sr-podium" class="hpod" aria-label="Podium juara" hidden></ol>
-          <section id="sr-rest" class="sres-rest" aria-label="Peringkat 4 dan seterusnya" hidden>
-            <div class="rank-list-wrap"><ol id="sr-list" class="rank-list"></ol></div>
+          <section id="sr-rest" class="sres-rest rtab" aria-label="Peringkat 4 dan seterusnya" hidden>
+            <div class="rtab-scroll">
+              <div class="rtab-head" aria-hidden="true"><span class="rt-c-rank">#</span><span>Nama</span><span class="rt-c-score">Skor</span></div>
+              <ol id="sr-list" class="rtab-list"></ol>
+            </div>
           </section>
         </div>
       </div>

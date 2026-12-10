@@ -100,14 +100,14 @@
     $('sr-rank-num').textContent = o.wait ? '…' : String(list[me - 1].rank); $('sr-rank-of').textContent = o.wait ? '…' : String(n);
     $('sr-rank').dataset.state = o.wait ? 'wait' : 'final';
     $('sr-wait').textContent = o.wait ? 'Menghitung hasil akhir…' : '';
-    if (o.wait) { $('sr-podium').hidden = true; $('sr-rest').hidden = true; $('sr-list').replaceChildren(); NA.RoomUI.studentResult.podium.reset(); return; }
+    if (o.wait) { $('sr-podium').hidden = true; $('sr-rest').hidden = true; NA.RoomUI.studentResult.rest.reset(); NA.RoomUI.studentResult.podium.reset(); return; }
     $('sr-podium').hidden = false; NA.RoomUI.studentResult.podium.render(list, myName);
-    $('sr-rest').hidden = n <= 3; NA.RoomUI.renderRankList($('sr-list'), list.slice(3), { meKey: myName, still: true });
+    $('sr-rest').hidden = n <= 3; NA.RoomUI.studentResult.rest.render(list.slice(3), myName);
   };
   // the student's waiting room, painted by hand (the real painter lives in student.js and needs a connection). o = { friends, name, count }
   const studentWait = (o) => {
     o = o || {}; stopGame(); NA.UI.show('wait');
-    $('wait-name').textContent = `Halo, ${o.name || 'Budi'}!`; $('wait-code').textContent = 'MWQXFF';
+    $('wait-name').textContent = `Halo, ${o.name || 'Budi'}!`;
     const hero = $('wait-avatar'); if (!hero.firstChild) hero.appendChild(NA.avatar(null, 'hero', true));
     const n = o.friends || 0, shown = Math.min(n, NA.Room.LIMITS.friendsMax), box = $('wait-friends'), stack = box.firstElementChild, more = box.lastElementChild;
     stack.replaceChildren(...Array.from({ length: shown }, (_, i) => NA.avatar({ animal: NA.Room.ANIMALS[(i + 1) % NA.Room.ANIMALS.length], accessory: 'none' }, 'sm')));
@@ -118,10 +118,11 @@
   const roomGame = () => {                                // the student's game inside a room (HUD with time + rank)
     stopGame(); closeOverlays();
     $('screen-game').classList.add('room'); $('room-hud').hidden = false; NA.UI.show('game');
-    $('rh-time').textContent = '1:23'; $('rh-rank').textContent = '3'; $('rh-count').textContent = '14';
+    $('rh-time').textContent = '1:23';
     G.startRoom({ levelIdx: 0, diffIdx: 0, seq: new NA.Sequence({ seed: 1234, levelIdx: 0 }), stats: null, startIndex: 0, onJudge: () => {} });
   };
-  const joinError = (key) => { stopGame(); NA.UI.show('join'); const e = $('join-error'); e.hidden = false; e.textContent = NA.Room.ERROR_TEXT[key] || key; };
+  const joinView = () => { stopGame(); NA.UI.show('join'); $('join-error').hidden = true; };
+  const joinError = (key) => { joinView(); const e = $('join-error'); e.hidden = false; e.textContent = NA.Room.ERROR_TEXT[key] || key; };
 
   const SCREENS = [
     ['S1', 'Pilih (awal)', go('home')],
@@ -130,8 +131,8 @@
     ['S3.r', 'Main di ruangan (siswa)', roomGame],
     ['S4', 'Hasil', () => { stopGame(); NA.UI.previewResults(sampleResults()); }],
     ['S5', 'Hasil: nyawa habis', () => { stopGame(); NA.UI.previewResults({ ...sampleResults(), gameOver: true, stars: 0, score: 640, accuracy: 0.4, maxStreak: 2, miss: 6 }); }],
-    ['S6', 'Gabung (siswa)', go('join')],
-    ['S6.e', 'Gabung: kode salah', () => joinError('not-found')],
+    ['S6', 'Gabung (siswa)', () => joinView()],
+    ['S6.e', 'Gabung: ruangan tidak ditemukan', () => joinError('not-found')],
     ['S7', 'Tunggu (siswa): 0 teman', () => studentWait()],
     ['S7.2', 'Tunggu: 13 teman (5 avatar + sisa)', () => studentWait({ friends: 13 })],
     ['S7.3', 'Tunggu: 2 teman', () => studentWait({ friends: 2 })],

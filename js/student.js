@@ -34,11 +34,11 @@
     goBtn.textContent = 'Masuk';
     show('join');
     // Only a pointer device gets the cursor placed for it; on a phone the keyboard would jump up the moment the screen opens.
-    if (matchMedia('(hover: hover)').matches) setTimeout(() => (codeInput.value ? nameInput : codeInput).focus({ preventScroll: true }), 120);
+    if (matchMedia('(hover: hover)').matches) setTimeout(() => nameInput.focus({ preventScroll: true }), 120);
   }
   // Where the keyboard does not resize the layout (iOS Safari), keep the focused field in view.
-  for (const el of [codeInput, nameInput]) el.addEventListener('focus', () => setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300));
-  codeInput.addEventListener('input', () => { const v = R.normalizeCode(codeInput.value); if (v !== codeInput.value) codeInput.value = v; setError(''); if (v.length === 6 && !nameInput.value) nameInput.focus(); });
+  for (const el of [nameInput]) el.addEventListener('focus', () => setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300));
+  codeInput.addEventListener('input', () => setError(''));   // (the code is a hidden value; tests set it directly)
   nameInput.addEventListener('input', () => setError(''));
   $('join-back').addEventListener('click', () => { leave(false); phase = 'none'; show('home'); });
   document.querySelectorAll('[data-act="join"]').forEach((b) => b.addEventListener('click', () => openJoin()));
@@ -47,6 +47,7 @@
   async function submitJoin() {
     const code = R.normalizeCode(codeInput.value);
     const name = R.cleanName(nameInput.value);
+    if (!code) return setError('Pindai QR atau buka tautan dari gurumu untuk masuk ruangan.');
     if (!R.isCode(code)) return setError('Kode ruangan terdiri dari 6 huruf atau angka.', 'code');
     if (!name) return setError(R.ERROR_TEXT['name-empty'], 'name');
     if (R.isRudeName(name)) return setError(R.ERROR_TEXT['name-rude'], 'name');
@@ -136,7 +137,7 @@
   }
   $('wait-leave').addEventListener('click', leaveRoom);
   $('rmm-leave').addEventListener('click', leaveRoom);
-  $('sr-leave').addEventListener('click', async () => { try { if (conn) await conn.request('student:leave'); } catch (e) { /* ignore */ } leave(true); });
+  $('sr-leave').addEventListener('click', async () => { try { if (conn) await conn.request('student:leave'); } catch (e) { /* ignore */ } leave(true); openJoin(); });   // Keluar on the result: back to the join screen (empty code), not the home screen
 
   // ---- state -----------------------------------------------------------------------------------------------------------
   function apply(s, again) {
@@ -203,8 +204,6 @@
     const before = hero.firstChild.dataset.avatar;
     NA.setAvatar(hero.firstChild, me.avatar);
     if (before && before !== hero.firstChild.dataset.avatar) { hero.classList.remove('pop'); void hero.offsetWidth; hero.classList.add('pop'); }
-    const code = sess ? sess.code : '------';
-    if ($('wait-code').textContent !== code) $('wait-code').textContent = code;
     paintWaitStatus();
     paintFriends();
     paintPicker();
@@ -321,8 +320,6 @@
   function setRank(rank, count) {
     rankNow = rank || rankNow;
     countNow = count || countNow;
-    $('rh-rank').textContent = rankNow ? String(rankNow) : '-';
-    $('rh-count').textContent = countNow ? String(countNow) : '-';
   }
 
   // every judged problem goes to the server, in order; a lost connection only delays them
@@ -387,7 +384,8 @@
   // ---- result ----------------------------------------------------------------------------------------------------------------------
   const OVER_TITLE = { time: 'Waktu Habis!', host: 'Permainan Selesai', 'all-left': 'Permainan Selesai' };
   const podium = UI.createHostPodium($('sr-podium'));       // the same podium as the teacher's, built once
-  UI.studentResult = { podium };                            // the debug panel paints through the same instance
+  const restList = UI.createResultList($('sr-list'));       // ranks 4+: the same list as the teacher's final result
+  UI.studentResult = { podium, rest: restList };                            // the debug panel paints through the same instance
   function paintResult(first) {
     const s = st, board = s.board;
     const title = OVER_TITLE[s.endReason] || 'Permainan Selesai';
@@ -397,13 +395,13 @@
     $('sr-rank-of').textContent = final ? String(s.count) : '…';
     $('sr-rank').dataset.state = final ? 'final' : 'wait';
     $('sr-wait').textContent = final ? '' : 'Menghitung hasil akhir…';
-    if (!board) { $('sr-podium').hidden = true; $('sr-rest').hidden = true; $('sr-list').replaceChildren(); podium.reset(); return; }
+    if (!board) { $('sr-podium').hidden = true; $('sr-rest').hidden = true; restList.reset(); podium.reset(); return; }
     const rows = board.map((b) => ({ key: b.name, rank: b.rank, name: b.name, avatar: b.avatar, score: b.score, correct: b.correct, accuracy: b.accuracy, maxStreak: b.maxStreak }));
     $('sr-podium').hidden = false;
     podium.render(rows, s.me.name);
     const rest = rows.slice(3);                                // ranks 4+; the first three are on the podium
     $('sr-rest').hidden = rest.length === 0;
-    UI.renderRankList($('sr-list'), rest, { meKey: s.me.name, still: true });
+    restList.render(rest, s.me.name);
     if (first && s.rank && s.rank <= 3) UI.confetti($('screen-sresult'));
   }
 

@@ -21,6 +21,7 @@
   function setView(name) {
     for (const [k, el] of Object.entries(views)) el.hidden = k !== name;
     $('screen-host').dataset.view = name;
+    NA.UI.syncMusic();                                       // the menu BGM goes on in the lobby and the final result, stops while the game is live
     $('screen-host').querySelector('.rm-scroll').scrollTop = 0;
   }
 

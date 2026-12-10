@@ -181,7 +181,7 @@
 
   // ---- ranking list ------------------------------------------------------------------------------------------------
   /*  rows: [{ key, rank, name, avatar, score, correct, accuracy, maxStreak, online }]
-   *  opts: { meKey, bars (show the score bar) }                                                                      */
+   *  opts: { bars (show the score bar) }                                                                      */
   function makeRow(key) {
     const li = document.createElement('li');
     li.className = 'rk-row';
@@ -201,7 +201,7 @@
     const old = new Map();
     for (const li of ol.children) old.set(li.dataset.key, li);
     const before = new Map();
-    const animate = !reduced() && !o.still && ol.isConnected && ol.offsetParent !== null && old.size > 0 && rows.length <= 120;
+    const animate = !reduced() && ol.isConnected && ol.offsetParent !== null && old.size > 0 && rows.length <= 120;
     if (animate) for (const [k, li] of old) before.set(k, li.getBoundingClientRect().top);
 
     const top = Math.max(1, ...rows.map((r) => r.score));
@@ -212,7 +212,6 @@
       const fresh = !li;
       if (!li) li = makeRow(key);
       old.delete(key);
-      li.classList.toggle('me', o.meKey !== undefined && String(o.meKey) === key);
       li.classList.toggle('offline', r.online === false);
       li.dataset.rank = r.rank <= 3 ? r.rank : '';
       setText(li.querySelector('.rk-rank'), String(r.rank));
@@ -265,7 +264,8 @@
     '</svg>';
 
   /*  Podium: three fixed slots, left to right 2nd | 1st | 3rd (R.podiumSlots). Built once; render() only touches what changed.
-   *  Per slot: avatar (+ crown for 1st) and name above, the block below holds the rank number and the score.
+   *  Per slot: avatar (+ crown for 1st) above the block; the block holds, top to bottom, the rank number, the name and the score.
+   On the student screen the viewer's own name gets a filled pill (data-self); every name has the same padding, so nothing moves.
    *  A missing player leaves a dashed ghost block, so the layout never shifts. Heights follow the tier (a tie shares it).    */
   UI.createHostPodium = function (ol) {
     const slots = R.PODIUM_ORDER.map((index) => {
@@ -274,8 +274,8 @@
       li.dataset.place = String(index + 1);
       li.dataset.empty = 'true';
       li.setAttribute('aria-hidden', 'true');
-      li.innerHTML = '<span class="hpod-who"><span class="hpod-av"><span class="hpod-crown" aria-hidden="true"></span></span><span class="hpod-name"></span></span>' +
-        '<span class="hpod-block"><span class="hpod-you" aria-hidden="true">kamu</span><b class="hpod-num" aria-hidden="true"></b><span class="hpod-score"></span></span>';
+      li.innerHTML = '<span class="hpod-who"><span class="hpod-av"><span class="hpod-crown" aria-hidden="true"></span></span></span>' +
+        '<span class="hpod-block"><b class="hpod-num" aria-hidden="true"></b><span class="hpod-name"></span><span class="hpod-score"></span></span>';
       const av = NA.avatar(null, 'lg');
       li.querySelector('.hpod-av').prepend(av);
       li.querySelector('.hpod-crown').innerHTML = CROWN_SVG;
@@ -322,8 +322,8 @@
     const items = new Map();                                            // student key -> { li, badge, name, score, rank, text, pts }
     let sig = '';
     return {
-      render(rows) {
-        const next = rows.map((r) => [r.key, r.rank, r.name, r.score].join('|')).join('\n');
+      render(rows, meKey) {
+        const next = rows.map((r) => [r.key, r.rank, r.name, r.score].join('|')).join('\n') + '\n' + (meKey === undefined ? '' : meKey);
         if (next === sig) return;
         sig = next;
         const live = new Set();
@@ -346,6 +346,7 @@
           }
           if (it.text !== r.name) { it.text = r.name; it.name.textContent = r.name; it.name.title = r.name; }
           if (it.pts !== r.score) { it.pts = r.score; it.score.textContent = UI.fmtNum(r.score); }
+          it.li.classList.toggle('me', meKey !== undefined && String(meKey) === key);   // the viewer's own row (student screen only)
           return it.li;
         });
         for (const [key, it] of items) if (!live.has(key)) { it.li.remove(); items.delete(key); }

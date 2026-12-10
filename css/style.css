@@ -220,12 +220,18 @@
   --rt-fs: clamp(15px, 2.35dvh, 19px);
   /* podium (shared by teacher + student). Blocks stand on one floor: 1st tallest, 2nd 78%, 3rd 62%; cqi = the width of one slot. */
   --hpod-gap: var(--space-2);                         /* between podium blocks */
-  --hpod-h1: clamp(168px, min(32dvh, 140cqi), 380px); /* block of the 1st place (3rd place still holds the rank number + score chip) */
+  --hpod-h1: clamp(200px, min(32dvh, 140cqi), 380px); /* block of the 1st place; the shortest (3rd = 62%) still holds number + name + score */
   --hpod-h2: calc(var(--hpod-h1) * 0.78);
   --hpod-h3: calc(var(--hpod-h1) * 0.62);
   --hpod-crown-room: 56px;                            /* head room above the podium for the crown of a winner */
   --hpod-crown-w: clamp(40px, 38cqi, 88px);           /* the crown, scaled with its slot */
-  --hpod-who-gap: clamp(4px, 3cqi, 8px);              /* avatar -> name -> block */
+  --hpod-who-gap: clamp(4px, 3cqi, 8px);              /* avatar -> block */
+  --hpod-block-pad-t: clamp(12px, 8cqi, 20px);        /* inside a block: top, sides, bottom, between number / name / score */
+  --hpod-block-pad-x: clamp(6px, 5cqi, 12px);
+  --hpod-block-pad-b: var(--space-4);
+  --hpod-block-gap: clamp(2px, 2cqi, 6px);
+  --hpod-name-pad-x: clamp(8px, 6cqi, 14px);          /* the name pill (filled only for "kamu") */
+  --hpod-name-pad-y: var(--space-1);
   --hpod-stripe: color-mix(in srgb, var(--c-on-accent) 22%, transparent);   /* diagonal pattern + top gloss on a block */
   --hpod-rise: 400ms;                                 /* the blocks rise 3rd, 2nd, 1st ... */
   --hpod-step: 150ms;
@@ -236,7 +242,7 @@
   --wait-panel-w: 440px;                              /* right column = picker panel = status row */
   --wait-col-gap: var(--space-8);
   --wait-gap: clamp(12px, 2.4dvh, 24px);              /* phone: between character / greeting / panel / status */
-  --wait-top-pad-b: var(--space-2);                   /* header row (back | room chip | spacer) -> content */
+  --wait-top-pad-b: var(--space-2);                   /* header row (back button) -> content */
   --wait-hero-min: 112px;
   --wait-hero-max: 320px;
   --wait-hero-fill: clamp(var(--wait-hero-min), min(100cqi, 100cqh), var(--wait-hero-max));   /* the shorter side of the room left (cq units resolve on .wait-stage-box) */
@@ -247,13 +253,14 @@
   --sres-bar-bg: var(--c-bg);                         /* solid, same as the screen */
   --sres-bar-line: var(--c-line-2);
   --sres-bar-pad-y: var(--space-3);
-  --hud-time-fs: clamp(18px, 1.2vw + 10px, 26px);      /* in-game time under the score */
+  --hud-btn-h: 48px;                                  /* pause button and the rank pill share this height (36px on a phone, 32px in landscape) */
+  --hud-time-fs: clamp(18px, 1.2vw + 10px, 26px);      /* in-game time, top left (clock icon + digits) */
   --sres-btn-max-w: 420px;
 }
 @media (max-height: 820px) { :root { --lobby-pad: 20px; --lobby-section-pad: var(--space-4); --lobby-gap: var(--space-3); } }   /* laptop heights: the lobby must fit without scrolling */
 @media (max-width: 859px) { :root { --lobby-pad: var(--space-4); --lobby-section-pad: var(--space-4); --lobby-gap: var(--space-3); } }
 @media (max-width: 639px) { :root { --corner-size: 48px; --corner-gap: var(--space-2); } }
-@media (max-height: 520px) { :root { --hpod-h1: clamp(120px, 34dvh, 160px); --hpod-crown-room: 44px; --wait-gap: var(--space-2); --wait-panel-w: 400px; --wait-col-gap: var(--space-5); } }   /* landscape phone: a shorter podium, a tighter waiting room (two columns from 640px wide) */
+@media (max-height: 520px) { :root { --hpod-h1: clamp(190px, 40dvh, 210px); --hpod-crown-room: 44px; --wait-gap: var(--space-2); --wait-panel-w: 400px; --wait-col-gap: var(--space-5); } }   /* landscape phone: a shorter podium, a tighter waiting room (two columns from 640px wide) */
 @media (max-height: 520px) { :root { --corner-size: 44px; --corner-inset: var(--space-2); } }   /* the ::after hit area keeps the touch target at 52px */
 
 /* ============================== 2. BASE ============================== */
@@ -533,7 +540,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--c-purple); 
 .heart.lost { animation: heartLost .5s; }
 @keyframes heartLost { 30% { transform: scale(1.5) rotate(-12deg); } 100% { transform: scale(1); } }
 .pause-btn::after { content: ''; position: absolute; inset: -8px -4px; }                  /* visual 32-36px on small screens, hit area >= 48px */
-.pause-btn { order: 2; position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 62px; min-height: 48px; padding: 9px 14px; background: var(--c-surface); border: var(--bw) solid var(--c-ink); border-radius: var(--r-pill); color: var(--c-ink); }
+.pause-btn { order: 2; position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 62px; min-height: var(--hud-btn-h); padding: 0 14px; background: var(--c-surface); border: var(--bw) solid var(--c-ink); border-radius: var(--r-pill); color: var(--c-ink); }
 .pause-btn:active { background: var(--c-lavender); }
 .pause-ico { display: grid; }
 .pause-ico .ic { fill: currentColor; }
@@ -655,7 +662,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--c-purple); 
   .dots i { width: 12px; height: 12px; }
   .score { font-size: clamp(36px, 11vw, 46px); margin-top: var(--space-1); }
   .hud-right { flex-direction: column; align-items: flex-end; gap: var(--space-2); }
-  .pause-btn { order: 1; min-width: 56px; min-height: 36px; padding: var(--space-1) var(--space-3); }
+  :root { --hud-btn-h: 36px; }
+  .pause-btn { order: 1; min-width: 56px; padding: 0 var(--space-3); }
   .pause-ico .ic { width: 18px; height: 18px; }
   .lives { order: 2; gap: 2px; padding: 0; background: none; border: 0; }
   .heart { color: var(--c-line-2); }
@@ -868,7 +876,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--c-purple); 
   .score { font-size: 28px; }
   .heart svg { width: 18px; height: 18px; }
   .lives { padding: var(--space-1) var(--space-3); }
-  .pause-btn { min-width: 52px; min-height: 32px; padding: 3px var(--space-3); }
+  :root { --hud-btn-h: 32px; }
+  .pause-btn { min-width: 52px; padding: 0 var(--space-3); }
   .pads { height: clamp(64px, 22dvh, 92px); padding: 0 0 var(--space-1); gap: var(--space-2); }
   .pad { padding: 0; justify-content: center; border-radius: var(--r-md); box-shadow: var(--sh-3); }
   .pad::before { height: 8px; }

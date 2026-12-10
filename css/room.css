@@ -93,30 +93,25 @@
 
 /* ============================== 4. JOIN ============================== */
 .join-card { width: min(100%, 460px); }
-.fld { margin-bottom: 18px; }
+.fld { margin-bottom: var(--space-4); }
 .fld-label { display: block; margin: 0 0 var(--space-2) 2px; font: 900 var(--fs-xs)/16px var(--f-num); letter-spacing: .6px; text-transform: uppercase; color: var(--c-ink); }
 .fld-input { display: block; width: 100%; height: 58px; padding: 0 18px; background: var(--c-well); border: var(--bw) solid var(--c-ink); border-radius: var(--r-lg); box-shadow: inset 0 3px 0 rgba(24, 17, 60, .06); font: 700 var(--fs-2xl)/28px var(--f-num); color: var(--c-ink); -webkit-user-select: text; user-select: text; transition: box-shadow .15s, background-color .15s; }
 .fld-input::placeholder { color: var(--c-gray-2); font-weight: 400; letter-spacing: 0; }
 .fld-input:focus { outline: 0; background: var(--c-surface); box-shadow: 0 0 0 4px var(--c-coral-ring); }
-.fld-input.code { text-align: center; text-transform: uppercase; font-weight: 900; font-size: clamp(26px, 7vw, 32px); letter-spacing: .3em; text-indent: .3em; }
-.fld-input.code::placeholder { letter-spacing: .3em; }
 .fld-input[aria-invalid="true"] { border-color: var(--c-red); background: var(--c-red-chip); }
 .fld-error { margin: -4px 0 var(--space-4); padding: 10px 14px; background: var(--c-red-chip); border: var(--bw-s) solid var(--c-red-chip-line); border-radius: var(--r-md); font: 700 var(--fs-md)/20px var(--f-num); color: var(--c-red-ink); }
 .fld-error[hidden] { display: none; }
-.join-card .m-btn { margin-top: 6px; padding: var(--space-4) var(--space-5); }
+.join-card .m-btn { margin-top: 0; padding: var(--space-4) var(--space-5); }
+.join-card .fld-error { margin-top: calc(-1 * var(--space-1)); }
 
 /* ============================== 5. WAITING ROOM ============================== */
 /* Layout follows the classroom contract (BeratMana): header [back | room chip | spacer], then [character, greeting] | [picker, status, friends]. Phone: one column, same order.
    The character fills the space left in its column (container query on .wait-stage-box), so nothing is cut off at any size. */
 #screen-wait .rm { max-width: none; }
-#screen-wait .rm-top { display: grid; grid-template-columns: var(--corner-size) minmax(0, 1fr) var(--corner-size); gap: var(--space-3); padding: 0 0 var(--wait-top-pad-b); min-height: 0; }   /* the empty third cell is as wide as the back button: the chip stays centred */
-.wait-top .room-chip { justify-self: center; }
-.wait-top-gap { inline-size: var(--corner-size); block-size: 1px; }
+#screen-wait .rm-top { padding: 0 0 var(--wait-top-pad-b); min-height: 0; }
 #screen-wait .rm-scroll { display: flex; flex-direction: column; padding: 0; }
 .wait { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; gap: var(--wait-gap); inline-size: min(100%, var(--wait-max-w)); margin-inline: auto; text-align: center; }
 .wait-side, .wait-main { display: contents; }
-.room-chip { margin: 0; max-inline-size: 100%; padding: var(--space-2) var(--space-4); background: var(--c-surface); border: var(--bw-s) solid var(--c-ink); border-radius: var(--r-pill); box-shadow: var(--sh-3); font: 800 var(--fs-md)/20px var(--f-num); color: var(--c-text-2); }
-.room-chip b { margin-inline-start: var(--space-1); font-weight: 900; letter-spacing: .12em; color: var(--c-ink); }
 .wait-body { flex: 1 1 0; display: grid; grid-template-rows: minmax(var(--wait-hero-min), 1fr) auto; justify-items: center; gap: var(--space-3); inline-size: 100%; min-inline-size: 0; }
 .wait-stage-box { container-type: size; display: grid; place-items: center; inline-size: 100%; min-block-size: 0; }
 .wait-stage { inline-size: var(--wait-hero-fill); block-size: var(--wait-hero-fill); background: var(--c-yellow-soft); border: var(--bw) solid var(--c-ink); border-radius: 50%; box-shadow: var(--sh-6); }
@@ -332,10 +327,11 @@
 .rtab-head, .rt-row { display: grid; grid-template-columns: var(--rt-col-rank) minmax(0, 1fr) var(--rt-col-score); align-items: center; padding-inline-end: var(--rt-pad-x); font-size: var(--rt-fs); }
 .rtab-head { position: sticky; inset-block-start: 0; z-index: var(--z-sticky); block-size: var(--rt-head-h); background: var(--c-well); border-block-end: var(--bw-s) solid var(--c-ink); font: 900 var(--fs-xs)/16px var(--f-num); letter-spacing: .6px; text-transform: uppercase; color: var(--c-muted); }
 .rt-c-rank { text-align: center; }
-.rt-c-score { text-align: right; }
+.rt-c-score { text-align: start; font-variant-numeric: tabular-nums; }   /* the score column has a fixed width and sits flush left, header and values alike */
 .rtab-list { margin: 0; padding: 0; list-style: none; }
 .rt-row { block-size: var(--rt-row-h); border-block-end: var(--bw-s) solid var(--c-line); content-visibility: auto; contain-intrinsic-size: auto var(--rt-row-h); }   /* off-screen rows cost nothing: 40 or 200 students */
 .rt-row:last-child { border-block-end: 0; }
+.rt-row.me { background: var(--c-yellow-soft); box-shadow: inset var(--space-1) 0 0 var(--c-coral); }   /* "this is you": tint + an inset bar, no extra box, so the columns do not move */
 .rt-row:nth-child(even) { background: color-mix(in srgb, var(--c-well) 45%, var(--c-surface)); }
 .rt-row[data-tier="1"] { background: color-mix(in srgb, var(--c-yellow) 16%, var(--c-surface)); }
 .rt-row[data-tier="2"] { background: color-mix(in srgb, var(--rank-silver) 45%, var(--c-surface)); }
@@ -357,11 +353,12 @@
 .hpod-slot[data-tier="1"] { --_bg: var(--c-yellow); --_h: var(--hpod-h1); }
 .hpod-slot[data-tier="2"] { --_bg: var(--rank-silver); --_h: var(--hpod-h2); }
 .hpod-slot[data-tier="3"] { --_bg: var(--rank-bronze); --_h: var(--hpod-h3); }
-.hpod-who { display: grid; justify-items: center; gap: var(--hpod-who-gap); inline-size: 100%; min-inline-size: 0; padding-block-end: var(--hpod-who-gap); animation: hpodPop var(--hpod-pop) cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--_order) * var(--hpod-step) + var(--hpod-rise) * .75); }
+.hpod-who { display: grid; justify-items: center; inline-size: 100%; min-inline-size: 0; padding-block-end: var(--hpod-who-gap); animation: hpodPop var(--hpod-pop) cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--_order) * var(--hpod-step) + var(--hpod-rise) * .75); }
 .hpod-av { position: relative; display: block; line-height: 0; }
 .hpod-av .avatar { --av: min(56cqi, 150px); }
 .hpod-slot[data-tier="1"] .hpod-av .avatar { --av: min(62cqi, 168px); }
-.hpod-name { max-inline-size: 100%; overflow: hidden; font: 800 clamp(15px, 10cqi, 24px)/1.3 var(--f-num); color: var(--c-ink); text-overflow: ellipsis; white-space: nowrap; }   /* a 15-letter name is cut with an ellipsis */
+.hpod-name { box-sizing: border-box; max-inline-size: 100%; overflow: hidden; padding: var(--hpod-name-pad-y) var(--hpod-name-pad-x); border-radius: var(--r-pill); font: 800 clamp(15px, 10cqi, 24px)/1.3 var(--f-num); color: var(--c-ink); text-overflow: ellipsis; white-space: nowrap; }   /* every name has this padding (transparent pill); a 15-letter name is cut with an ellipsis */
+.hpod-slot[data-self="true"] .hpod-name { background: var(--c-ink); color: var(--c-on-accent); }   /* "this is you": ink pill, white text (AA on gold / silver / bronze) - same box, so nothing shifts */
 .hpod-crown { --_crown-delay: calc(var(--_order) * var(--hpod-step) + var(--hpod-rise) + var(--hpod-pop) * .6); position: absolute; inset-inline: 0; inset-block-end: 72%; display: none; justify-content: center; pointer-events: none; transform-origin: 50% 100%; animation: crownDrop var(--hpod-pop) cubic-bezier(.3, 1.6, .5, 1) var(--_crown-delay) backwards, crownBob 2.8s ease-in-out calc(var(--_crown-delay) + var(--hpod-pop)) infinite; }
 .hpod-crown svg { display: block; inline-size: var(--hpod-crown-w); block-size: auto; overflow: visible; }
 .hpod-slot[data-tier="1"] .hpod-crown { display: flex; }
@@ -373,13 +370,13 @@
 .crown-dot { fill: var(--c-yellow); stroke-width: 1.5; }
 .crown-shine { fill: none; stroke: var(--c-on-accent); stroke-width: 3; stroke-linecap: round; opacity: .75; animation: crownShine 2.8s ease-in-out infinite; }
 .crown-spark { fill: var(--c-yellow); stroke: var(--c-ink); stroke-width: 1.6; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; animation: crownSpark 2.2s ease-in-out infinite; animation-delay: calc(var(--k) * .7s); }
-.hpod-block { position: relative; box-sizing: border-box; inline-size: 100%; min-block-size: var(--_h); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(4px, 3cqi, 10px); padding: clamp(10px, 7cqi, 16px) clamp(6px, 5cqi, 12px) var(--space-3);
+.hpod-block { position: relative; box-sizing: border-box; inline-size: 100%; min-block-size: var(--_h); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--hpod-block-gap); padding: var(--hpod-block-pad-t) var(--hpod-block-pad-x) var(--hpod-block-pad-b);
   background-color: var(--_bg); background-image: repeating-linear-gradient(-45deg, var(--hpod-stripe) 0 var(--space-2), transparent var(--space-2) var(--space-4));
   border: var(--bw) solid var(--c-ink); border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: inset 0 var(--space-2) 0 var(--hpod-stripe); color: var(--c-ink);
   animation: hpodRise var(--hpod-rise) cubic-bezier(.3, 1.2, .5, 1) backwards; animation-delay: calc(var(--_order) * var(--hpod-step)); }
 .hpod-num { font: 900 clamp(36px, 34cqi, calc(var(--_h) * .45))/1 var(--f-num); letter-spacing: -.02em; font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 var(--hpod-stripe); }
-.hpod-score { max-inline-size: 100%; overflow: hidden; padding: 2px clamp(8px, 6cqi, 14px); background: var(--c-surface); border: var(--bw-s) solid var(--c-ink); border-radius: var(--r-pill); box-shadow: var(--sh-2); font: 900 clamp(14px, 8cqi, 20px)/1.4 var(--f-num); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
-.hpod-score:empty { display: none; }
+.hpod-score { max-inline-size: 100%; overflow: hidden; font: 900 clamp(14px, 9cqi, 22px)/1.3 var(--f-num); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.hpod-score:empty, .hpod-name:empty { display: none; }
 .hpod-slot[data-empty="true"] .hpod-who { visibility: hidden; }
 .hpod-slot[data-empty="true"] .hpod-block { background: transparent; box-shadow: none; border-style: dashed; border-color: var(--c-line-2); border-block-end-width: 0; }
 @keyframes hpodRise { from { transform: translateY(100%); } to { transform: none; } }
@@ -438,7 +435,6 @@
 
 /* ============================== 7. RANKING ============================== */
 .rank-list-wrap { --rk-cols: 56px minmax(0, 1fr) 76px 92px 120px; position: relative; background: var(--c-surface); border: var(--bw) solid var(--c-ink); border-radius: var(--r-xl); box-shadow: var(--sh-8); overflow: clip; }
-.sres .rank-list-wrap { --rk-cols: 56px minmax(0, 1fr) 76px 120px; }
 .rank-head, .rk-row { display: grid; grid-template-columns: var(--rk-cols); align-items: center; column-gap: var(--space-3); }
 .rank-head { position: sticky; top: 0; z-index: var(--z-sticky); padding: 10px 20px; background: var(--c-well); border-bottom: var(--bw-s) solid var(--c-ink); font: 900 var(--fs-xs)/16px var(--f-num); letter-spacing: .6px; text-transform: uppercase; color: var(--c-muted); }
 .rank-head span:first-child { text-align: center; }
@@ -448,14 +444,11 @@
 .rk-row:last-child { border-bottom: 0; }
 .rk-row.enter { animation: rowIn .45s cubic-bezier(.3, 1.4, .5, 1); }
 @keyframes rowIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.rk-row.me { background: var(--c-yellow-soft); }
-.rk-row.me::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c-coral); }
 .rk-row.offline .rk-who, .rk-row.offline .rk-num { opacity: .45; }
 .rk-row > * { position: relative; z-index: var(--z-raised); }
 .rk-bar { position: absolute; z-index: 0; left: 0; top: 0; bottom: 0; right: 0; display: none; pointer-events: none; }
 .rk-bar i { display: block; height: 100%; width: 0; background: var(--c-lavender); transition: width .5s cubic-bezier(.2, .8, .25, 1); }
 #host-live .rk-bar { display: block; }
-.rk-row.me .rk-bar i { background: rgba(255, 137, 85, .25); }
 .rk-rank { justify-self: center; display: grid; place-items: center; min-width: 38px; height: 38px; padding: 0 6px; border: var(--bw-s) solid transparent; border-radius: var(--r-pill); font: 900 var(--fs-xl)/1 var(--f-num); font-variant-numeric: tabular-nums; color: var(--c-ink); }
 .rk-row[data-rank="1"] .rk-rank { background: var(--c-yellow); border-color: var(--c-ink); box-shadow: var(--sh-2); }
 .rk-row[data-rank="2"] .rk-rank { background: var(--rank-silver); border-color: var(--c-ink); box-shadow: var(--sh-2); }
@@ -472,11 +465,9 @@
 @keyframes scoreBump { 0% { transform: scale(1); color: var(--c-ink); } 30% { transform: scale(1.22); color: var(--c-green-answer); } 100% { transform: scale(1); } }
 .rk-num.c-combo { display: none; }
 .rank-head .c-combo { display: none; }
-/* the student list: no accuracy column; the teacher live board: no combo column */
-.sres .rk-num.c-acc, .sres .rank-head .c-acc { display: none; }
 
 @media (max-width: 639px) {
-  .rank-list-wrap, .sres .rank-list-wrap { --rk-cols: 40px minmax(0, 1fr) auto; box-shadow: var(--sh-6); }
+  .rank-list-wrap { --rk-cols: 40px minmax(0, 1fr) auto; box-shadow: var(--sh-6); }
   .rank-head { display: none; }
   .rk-row { min-height: 60px; padding: var(--space-2) 14px var(--space-2) 10px; column-gap: var(--space-2); }
   .rk-rank { min-width: 32px; height: 32px; font-size: var(--fs-lg); }
@@ -512,18 +503,12 @@
 /* podium: the same component as the teacher's (css above); here it only takes the column's width */
 .sres .hpod { inline-size: 100%; }
 .sres .hpod[hidden], .sres-rest[hidden] { display: none; }
-.hpod-you { display: none; position: absolute; inset-block-start: 0; inset-inline-start: 50%; translate: -50% -50%; padding: 0 var(--space-3); background: var(--c-coral); border: var(--bw-s) solid var(--c-ink); border-radius: var(--r-pill); font: 900 var(--fs-xs)/20px var(--f-num); letter-spacing: .04em; text-transform: uppercase; color: var(--c-on-accent); }
-.hpod-slot[data-self="true"] .hpod-you { display: block; }
-.hpod-slot[data-self="true"] .hpod-who { padding-block-end: calc(var(--hpod-who-gap) + var(--space-3)); }   /* room for the "kamu" tag that straddles the block's edge */
-.sres-rest { inline-size: 100%; text-align: start; }
-.sres .rank-list-wrap { --rk-cols: 56px minmax(0, 1fr) auto; }
-.sres .rk-row { content-visibility: auto; contain-intrinsic-size: auto 64px; }   /* long classes: off-screen rows cost nothing */
-.sres .rk-sub, .sres .rk-num.c-correct, .sres .rk-num.c-acc, .sres .rk-num.c-combo { display: none; }
+/* ranks 4+: the same list component as the teacher's final result (.rtab, section 6); the screen scrolls, not the card */
+.sres-rest { grid-area: auto; inline-size: 100%; text-align: start; }   /* (.rtab names a grid area of the teacher page; here the column is a plain grid) */
+.sres .rtab-scroll { overflow: visible; }
+.sres .rtab-head { position: static; }
 .sres-bar { position: sticky; inset-block-end: 0; z-index: var(--z-sticky); display: grid; justify-items: center; margin-block-start: auto; padding-block: var(--sres-bar-pad-y) calc(var(--sres-bar-pad-y) + var(--sab)); border-image: linear-gradient(var(--sres-bar-line) 0 var(--bw-s), var(--sres-bar-bg) 0) fill 0 // 0 100vmax; }   /* solid, full width, with a thin line on top: the outset ink is not overflow */
 .sres-bar .act-btn { inline-size: min(100%, var(--sres-btn-max-w)); min-height: 56px; padding-block: var(--space-2); font-size: clamp(18px, 1vw + 12px, 24px); line-height: 1.2; box-shadow: var(--sh-4); }
-@media (max-width: 639px) {
-  .sres .rank-list-wrap { box-shadow: var(--sh-4); }
-}
 
 /* ============================== 9. DIALOGS, TOAST, CONNECTION, HUD ============================== */
 #overlay-room-menu { z-index: var(--z-overlay-menu); }
@@ -600,30 +585,23 @@
 /* "Mulai!" in the shared countdown */
 .countdown-num.go { font-size: clamp(5rem, 22vw, 10rem); }
 
-/* in-game HUD of a room (student): the score with the time right under it (plain text), pause + rank on the right.
-   No combo, no stage / BPM (they keep running, only the display is gone), no hearts. Solo play is untouched. */
-.room-hud { order: 1; display: flex; align-items: center; gap: 10px; }
-.room-hud[hidden] { display: none; }
+/* in-game HUD of a room (student): the timer (clock icon + time, plain) top left, the score in the middle, pause top right.
+   All three are top-aligned; the timer row is exactly as tall as the pause button (--hud-btn-h).
+   No rank, combo, stage / BPM (they keep running, only the display is gone), no hearts. Solo play is untouched. */
+.room-hud { display: none; }
+#screen-game.room .room-hud:not([hidden]) { grid-column: 1; grid-row: 1; justify-self: start; align-self: start; display: flex; }
 #screen-game.room .lives, #screen-game.room .hud-combo, #screen-game.room .arena-head { display: none; }
-#screen-game.room .hud { grid-template-columns: 1fr auto 1fr; padding-block: var(--space-1) var(--space-2); }   /* the score stays in the middle at every width */
-#screen-game.room .hud-score { grid-column: 2; }
-#screen-game.room .hud-right { grid-column: 3; }
+#screen-game.room .hud { grid-template-columns: 1fr auto 1fr; align-items: start; padding-block: var(--space-1) var(--space-2); }   /* the score stays in the middle at every width */
+#screen-game.room .hud-score { grid-column: 2; grid-row: 1; align-self: start; }
+#screen-game.room .hud-right { grid-column: 3; grid-row: 1; align-self: start; }
+#screen-game.room .score { margin-block-start: -.13em; line-height: 1; }   /* the digits sit ~.13em below their line box: pull it up so the glyph top is the top of the pause button */
 #screen-game.room .lane-guides { top: 0; bottom: 28px; }                  /* the lanes start at the top of the arena now */
-.hud-time { display: none; }
-#screen-game.room .hud-time { display: block; margin-top: var(--space-1); font: 900 var(--hud-time-fs)/1 var(--f-num); letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--c-text-2); }
+.hud-time { display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--hud-btn-h); font: 900 var(--hud-time-fs)/1 var(--f-num); letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--c-text-2); }
 .hud-time b { font-weight: 900; }
+.hud-time-ico { display: inline-flex; flex: none; line-height: 0; }
+.hud-time-ico .ic { inline-size: 1.1em; block-size: 1.1em; }
 .hud-time.low { color: var(--c-red-ink); animation: lowPulse 1s ease-in-out infinite; }
-.rh-pill { display: inline-flex; align-items: center; gap: var(--space-2); padding: 9px var(--space-4); background: var(--c-surface); border: var(--bw) solid var(--c-ink); border-radius: var(--r-pill); font: 900 var(--fs-xl)/24px var(--f-num); font-variant-numeric: tabular-nums; color: var(--c-ink); white-space: nowrap; }
-.rh-pill b { font-weight: 900; }
-.rh-rank { gap: 3px; }
-.rh-hash, .rh-of { color: var(--c-muted); }
-.rh-rank { background: var(--c-yellow); }
-.rh-rank .rh-hash, .rh-rank .rh-of { color: var(--c-ink); opacity: .6; }
-@media (max-width: 639px) {
-  .rh-pill { padding: 3px 10px; border-width: var(--bw-s); font-size: var(--fs-sm); line-height: 18px; gap: var(--space-1); }
-  #screen-game.room .hud-time { font-size: var(--fs-xl); }
-}
-@media (max-height: 520px) { .rh-pill { padding: 2px 10px; font-size: var(--fs-md); line-height: 20px; } #screen-game.room .hud-time { margin-top: 0; font-size: var(--fs-lg); } }
+@media (max-height: 520px) { .hud-time { font-size: var(--fs-lg); } }
 
 @media (prefers-reduced-motion: reduce) {
   .wait-avatar.pop, .dots-wait i, .chip.enter, .rk-row.enter, .hpod-block, .hpod-who, .hpod-crown, .crown-shine, .crown-spark, .rm-toast-item, .live-timer.low, .hud-time.low, .confetti i { animation: none !important; }
