@@ -21,7 +21,7 @@ npm start          # http://localhost:8123 + alamat Wi-Fi untuk ponsel siswa
 
 **Alur guru:** menu → *Buat Ruangan* → QR + kode 6 karakter + tombol *Salin Link* → atur level, kecepatan, dan durasi (*Atur*) → tunggu siswa masuk → *Mulai* (hitung mundur 3-2-1 bersama) → papan peringkat langsung → *Akhiri* atau waktu habis → podium + daftar lengkap + **Unduh CSV** → *Main Lagi* (kembali ke lobi, skor di-reset) atau *Tutup Ruangan*.
 
-**Alur siswa:** menu → *Gabung Ruangan* (atau buka link/QR dari guru) → isi nama panggilan → ruang tunggu (pilih karakter: 8 hewan × 8 aksesori) → hitung mundur → bermain → hasil + peringkat sendiri + podium.
+**Alur siswa:** scan QR / buka link dari guru (beranda tidak punya tombol gabung dan tidak ada kolom kode) → isi nama panggilan → ruang tunggu (pilih karakter: 8 hewan × 8 aksesori) → hitung mundur → bermain → hasil + peringkat sendiri + podium.
 
 Aturan mode kelas:
 - Soal dibuat dari *seed* yang sama di browser dan server (`js/sequence.js`), jadi semua siswa mendapat soal identik. Tahap kesulitan mengikuti nomor soal, bukan skor.
