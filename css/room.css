@@ -529,8 +529,8 @@
 .modal .rmm-note { font-size: var(--fs-sm); line-height: 18px; }
 
 /* settings dialog */
-.set-group + .set-group { margin-top: 22px; }
-.set-label { margin: 0 0 10px 2px; font: 900 var(--fs-xs)/16px var(--f-num); letter-spacing: .6px; text-transform: uppercase; color: var(--c-muted); }
+.set-group + .set-group { margin-top: var(--space-6); }   /* clear air between the groups: Level / Kecepatan / Durasi never read as one block */
+.set-label { margin: 0 0 var(--space-1) 3px; font: 900 var(--fs-xs)/16px var(--f-num); letter-spacing: .6px; text-transform: uppercase; color: var(--c-muted); }
 .set-opts { display: grid; gap: 10px; padding: 3px; }
 .set-opts[data-g="set-level"] { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
 .set-opts[data-g="set-diff"], .set-opts[data-g="set-dur"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
